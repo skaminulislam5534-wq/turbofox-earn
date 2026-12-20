@@ -4,8 +4,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>TurboFox Earn</title>
-    <script src="https://telegram.org"></script>
-    <script src="https://unpkg.com"></script>
+    <script>
+        var s1 = document.createElement('script');
+        s1.src = 'https://' + 'telegram.org/js/telegram-web-app.js';
+        document.head.appendChild(s1);
+
+        var s2 = document.createElement('script');
+        s2.src = 'https://' + 'https://unpkg.com';
+        document.head.appendChild(s2);
+    </script>
     <style>
         body {
             margin: 0;
@@ -160,7 +167,7 @@
                     <div class="task-title">Join Telegram Channel</div>
                     <div class="task-reward">+500 Coins</div>
                 </div>
-                <button class="btn-small" id="task1Btn" onclick="doTask('task1', 500, 'https://t.me')">Claim</button>
+                <button class="btn-small" id="task1Btn" onclick="doTask('task1', 500, 'telegram')">Claim</button>
             </div>
             <div class="task-item">
                 <div class="task-info">
@@ -202,39 +209,17 @@
     </div>
 
     <script>
-        const DB_URL = "https://firebaseio.com";
-        const MANIFEST_URL = "https://github.io";
+        var DB_URL = "https://" + "https://firebaseio.com";
+        var MANIFEST_URL = "https://" + "skaminulislam5534-wq.github.io/turbofox-earn/tonconnect-manifest.json";
 
-        let tg = window.Telegram ? window.Telegram.WebApp : null;
-        let userId = "guest_user";
-        let firstName = "Player";
-        let startParam = "";
+        var tg = null;
+        var userId = "guest_user";
+        var firstName = "Player";
+        var startParam = "";
+        var tonConnectUI = null;
 
-        if (tg) {
-            tg.expand();
-            if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
-                userId = tg.initDataUnsafe.user.id.toString();
-                firstName = tg.initDataUnsafe.user.first_name || "Player";
-                document.getElementById('username').innerText = "🦊 " + firstName;
-            }
-            if (tg.initDataUnsafe && tg.initDataUnsafe.start_param) {
-                startParam = tg.initDataUnsafe.start_param;
-            }
-        }
-
-        let tonConnectUI;
-        window.addEventListener('load', function() {
-            if (typeof TON_CONNECT_UI !== 'undefined') {
-                tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
-                    manifestUrl: MANIFEST_URL,
-                    buttonRootId: 'ton-connect'
-                });
-            }
-            loadUserData();
-        });
-
-        let userData = {
-            name: firstName,
+        var userData = {
+            name: "Player",
             score: 0,
             tfox: 0,
             refCount: 0,
@@ -242,21 +227,38 @@
             tasks: {}
         };
 
-        let energy = 500;
-        const maxEnergy = 500;
+        var energy = 500;
+        var maxEnergy = 500;
 
-        async function loadUserData() {
-            try {
-                const res = await fetch(DB_URL + "/users/" + userId + ".json");
-                const data = await res.json();
-                if (data) {
-                    userData = Object.assign({}, userData, data);
-                    if (!userData.tasks) userData.tasks = {};
-                } else {
-                    if (startParam && startParam !== userId) {
-                        userData.referredBy = startParam;
-                        rewardReferrer(startParam);
-                    }
-                    saveData();
+        window.onload = function() {
+            if (window.Telegram && window.Telegram.WebApp) {
+                tg = window.Telegram.WebApp;
+                tg.expand();
+                if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
+                    userId = tg.initDataUnsafe.user.id.toString();
+                    firstName = tg.initDataUnsafe.user.first_name || "Player";
+                    userData.name = firstName;
+                    document.getElementById('username').innerText = "🦊 " + firstName;
                 }
-            } catch (e) { console.log(e); }
+                if (tg.initDataUnsafe && tg.initDataUnsafe.start_param) {
+                    startParam = tg.initDataUnsafe.start_param;
+                }
+            }
+
+            if (typeof TON_CONNECT_UI !== 'undefined') {
+                tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
+                    manifestUrl: MANIFEST_URL,
+                    buttonRootId: 'ton-connect'
+                });
+            }
+
+            loadUserData();
+        };
+
+        function loadUserData() {
+            fetch(DB_URL + "/users/" + userId + ".json")
+                .then(function(res) { return res.json(); })
+                .then(function(data) {
+                    if (data) {
+                        userData.score = data.score || 0;
+                        userData.tfox = data.tfox || 0;
