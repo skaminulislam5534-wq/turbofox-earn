@@ -79,6 +79,7 @@ body{margin:0;padding:15px;background:linear-gradient(180deg,#1a1a2e,#16213e);co
 <div id="friendsTab" class="tab-content">
 <div class="card">
 <h3 style="margin:0 0 8px 0">👥 Invite Friends</h3>
+<div style="background:linear-gradient(90deg,#ff9800,#ff5722);color:#000;padding:8px;border-radius:10px;font-size:12px;font-weight:bold;margin-bottom:10px">🏆 Weekly Contest: Top Referrers Win Bonus $TFOX!</div>
 <p style="font-size:13px;color:#ccc;margin:0 0 12px 0">Get <b>+1000 Coins</b> for every friend!</p>
 <div style="background:rgba(0,0,0,.3);padding:10px;border-radius:10px;font-size:13px">Total Referrals: <b id="refCount" style="color:#00e676">0</b></div>
 <button class="btn" onclick="copyRefLink()">📋 Copy Invite Link</button>
@@ -244,9 +245,10 @@ var earned=Math.floor(userData.score/100);userData.score%=100;userData.tfox+=ear
 saveData();updateUI();alert("You received "+earned+" TFOX!");
 }function withdrawTokens(){
 if(!tonConnectUI||!tonConnectUI.connected){alert("Connect TON Wallet first!");return;}
-if(userData.tfox<10){alert("Minimum 10 TFOX required!");return;}
-fetch(DB_URL+"/withdraws.json",{method:"POST",body:JSON.stringify({userId:userId,name:firstName,amount:userData.tfox,wallet:tonConnectUI.account.address,time:new Date().toLocaleString()})});
-alert("Withdraw Submitted: "+userData.tfox+" TFOX");userData.tfox=0;saveData();updateUI();
+if(userData.tfox<10){alert("Minimum 10 TFOX required for Airdrop eligibility!");return;}
+fetch(DB_URL+"/airdrop_wallets/"+userId+".json",{method:"PUT",body:JSON.stringify({userId:userId,name:firstName,tfox:userData.tfox,refCount:userData.refCount,wallet:tonConnectUI.account.address,time:new Date().toLocaleString()})});
+alert("🎉 Airdrop Wallet Registered!\n\nYour "+userData.tfox+" TFOX is locked for the upcoming Airdrop distribution. Keep tapping & inviting friends to increase your allocation!");
+}{
 }function switchTab(id,btn){
 document.querySelectorAll(".tab-content").forEach(function(e){e.classList.remove("active");});
 document.querySelectorAll(".nav-btn").forEach(function(e){e.classList.remove("active");});
