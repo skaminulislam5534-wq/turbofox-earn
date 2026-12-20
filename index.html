@@ -19,28 +19,23 @@
             flex-direction: column;
             align-items: center;
             justify-content: space-between;
-            height: 94vh;
+            height: 95vh;
             user-select: none;
             -webkit-tap-highlight-color: transparent;
             box-sizing: border-box;
         }
-        .top-bar {
-            width: 100%;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        .user-info { font-size: 16px; font-weight: bold; }
+        .top-bar { width: 100%; display: flex; justify-content: space-between; align-items: center; }
+        .user-info { font-size: 15px; font-weight: bold; }
         .balance-box {
             background: rgba(255, 255, 255, 0.1);
-            padding: 12px 25px;
+            padding: 10px 25px;
             border-radius: 18px;
             text-align: center;
-            margin-top: 10px;
+            margin-top: 8px;
             box-shadow: 0 4px 15px rgba(0,0,0,0.3);
         }
-        .coin-text { font-size: 28px; font-weight: bold; color: #ffd700; }
-        .token-text { font-size: 15px; color: #00e676; margin-top: 4px; font-weight: bold; }
+        .coin-text { font-size: 26px; font-weight: bold; color: #ffd700; }
+        .token-text { font-size: 14px; color: #00e676; margin-top: 3px; font-weight: bold; }
         
         .tab-content {
             display: none;
@@ -49,12 +44,13 @@
             justify-content: center;
             width: 100%;
             flex-grow: 1;
+            overflow-y: auto;
         }
         .tab-content.active { display: flex; }
 
         .tap-btn {
-            width: 195px;
-            height: 195px;
+            width: 185px;
+            height: 185px;
             border-radius: 50%;
             background: radial-gradient(circle, #ff9800, #e65100);
             border: 8px solid #ffb74d;
@@ -62,35 +58,61 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 80px;
+            font-size: 75px;
             cursor: pointer;
             transition: transform 0.08s;
-            margin: 15px 0;
+            margin: 12px 0;
         }
         .tap-btn:active { transform: scale(0.92); }
 
-        .energy-bar { width: 100%; max-width: 280px; text-align: center; }
-        .progress { background: #333; border-radius: 10px; height: 12px; overflow: hidden; margin-top: 6px; }
+        .energy-bar { width: 100%; max-width: 280px; text-align: center; font-size: 14px; }
+        .progress { background: #333; border-radius: 10px; height: 10px; overflow: hidden; margin-top: 5px; }
         .progress-fill { background: #00e676; height: 100%; width: 100%; transition: width 0.2s; }
 
         .card {
             background: rgba(255, 255, 255, 0.08);
-            padding: 20px;
+            padding: 16px;
             border-radius: 16px;
-            width: 90%;
-            max-width: 320px;
+            width: 92%;
+            max-width: 340px;
             text-align: center;
+            margin-bottom: 10px;
+            box-sizing: border-box;
         }
+        .task-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.25);
+            padding: 10px 12px;
+            border-radius: 12px;
+            margin-top: 8px;
+        }
+        .task-info { text-align: left; }
+        .task-title { font-size: 14px; font-weight: bold; }
+        .task-reward { font-size: 12px; color: #ffd700; }
+        .btn-small {
+            background: #ff9800;
+            color: black;
+            border: none;
+            padding: 7px 14px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        .btn-small:disabled { background: #4caf50; color: white; }
+
         .btn {
             background: #ff9800;
             color: #000;
             border: none;
-            padding: 12px 20px;
+            padding: 11px 18px;
             border-radius: 12px;
-            font-size: 16px;
+            font-size: 15px;
             font-weight: bold;
             width: 100%;
-            margin-top: 12px;
+            margin-top: 10px;
             cursor: pointer;
         }
         .btn-green { background: #00e676; }
@@ -98,21 +120,21 @@
         .nav-bar {
             display: flex;
             width: 100%;
-            max-width: 340px;
-            background: rgba(0, 0, 0, 0.4);
+            max-width: 360px;
+            background: rgba(0, 0, 0, 0.45);
             border-radius: 15px;
-            padding: 6px;
-            gap: 8px;
+            padding: 5px;
+            gap: 5px;
         }
         .nav-btn {
             flex: 1;
-            padding: 10px;
+            padding: 9px 4px;
             border: none;
             border-radius: 10px;
             background: transparent;
             color: white;
             font-weight: bold;
-            font-size: 15px;
+            font-size: 13px;
             cursor: pointer;
         }
         .nav-btn.active { background: #ff9800; color: black; }
@@ -130,6 +152,7 @@
         <div class="token-text">💎 <span id="tfoxBalance">0</span> TFOX</div>
     </div>
 
+    <!-- 1. Tap Tab -->
     <div id="tapTab" class="tab-content active">
         <div class="tap-btn" id="tapBtn">🦊</div>
         <div class="energy-bar">
@@ -138,28 +161,76 @@
         </div>
     </div>
 
+    <!-- 2. Tasks Tab -->
+    <div id="tasksTab" class="tab-content">
+        <div class="card">
+            <h3 style="margin: 0 0 10px 0;">📋 Complete Tasks</h3>
+            <div class="task-item">
+                <div class="task-info">
+                    <div class="task-title">Join Telegram Channel</div>
+                    <div class="task-reward">+500 Coins</div>
+                </div>
+                <button class="btn-small" id="task1Btn" onclick="doTask('task1', 500, 'https://t' + '.me/telegram')">Claim</button>
+            </div>
+            <div class="task-item">
+                <div class="task-info">
+                    <div class="task-title">Daily Check-in Bonus</div>
+                    <div class="task-reward">+200 Coins</div>
+                </div>
+                <button class="btn-small" id="task2Btn" onclick="doTask('task2', 200, '')">Claim</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. Friends / Referral Tab -->
+    <div id="friendsTab" class="tab-content">
+        <div class="card">
+            <h3 style="margin: 0 0 8px 0;">👥 Invite Friends</h3>
+            <p style="font-size: 13px; color: #ccc; margin: 0 0 12px 0;">Get <b>+1000 Coins</b> for every friend you invite!</p>
+            <div style="background: rgba(0,0,0,0.3); padding: 10px; border-radius: 10px; font-size: 13px;">
+                Total Referrals: <b id="refCount" style="color: #00e676;">0</b>
+            </div>
+            <button class="btn" onclick="copyRefLink()">📋 Copy Invite Link</button>
+        </div>
+    </div>
+
+    <!-- 4. Wallet Tab -->
     <div id="walletTab" class="tab-content">
         <div class="card">
-            <h3>💎 TFOX Token Wallet</h3>
-            <p style="font-size: 13px; color: #ccc;">Rate: 100 Coins = 1 TFOX</p>
+            <h3 style="margin: 0 0 8px 0;">💎 TFOX Wallet</h3>
+            <p style="font-size: 12px; color: #ccc; margin: 0;">Rate: 100 Coins = 1 TFOX</p>
             <button class="btn" onclick="convertCoins()">Convert All Coins to TFOX</button>
-            <hr style="border-color: rgba(255,255,255,0.1); margin: 15px 0;">
-            <p style="font-size: 13px; color: #ccc;">Min Withdraw: 10 TFOX</p>
+            <hr style="border-color: rgba(255,255,255,0.1); margin: 12px 0;">
+            <p style="font-size: 12px; color: #ccc; margin: 0;">Min Withdraw: 10 TFOX</p>
             <button class="btn btn-green" onclick="withdrawTokens()">Withdraw TFOX</button>
         </div>
     </div>
 
+    <!-- Bottom Menu -->
     <div class="nav-bar">
         <button class="nav-btn active" onclick="switchTab('tapTab', this)">🔥 Tap</button>
+        <button class="nav-btn" onclick="switchTab('tasksTab', this)">📋 Tasks</button>
+        <button class="nav-btn" onclick="switchTab('friendsTab', this)">👥 Friends</button>
         <button class="nav-btn" onclick="switchTab('walletTab', this)">👛 Wallet</button>
     </div>
 
     <script>
+        const DB_URL = "https://turbofox-earn-default-rtdb" + ".firebaseio.com";
+
         let tg = window.Telegram ? window.Telegram.WebApp : null;
+        let userId = "guest_user";
+        let firstName = "Player";
+        let startParam = "";
+
         if (tg) {
             tg.expand();
-            if (tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.first_name) {
-                document.getElementById('username').innerText = "🦊 " + tg.initDataUnsafe.user.first_name;
+            if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
+                userId = tg.initDataUnsafe.user.id.toString();
+                firstName = tg.initDataUnsafe.user.first_name || "Player";
+                document.getElementById('username').innerText = "🦊 " + firstName;
+            }
+            if (tg.initDataUnsafe && tg.initDataUnsafe.start_param) {
+                startParam = tg.initDataUnsafe.start_param;
             }
         }
 
@@ -172,86 +243,27 @@
                     buttonRootId: 'ton-connect'
                 });
             }
+            loadUserData();
         });
 
-        let score = parseInt(localStorage.getItem('tf_score')) || 0;
-        let tfox = parseFloat(localStorage.getItem('tf_tfox')) || 0;
+        let userData = {
+            name: firstName,
+            score: 0,
+            tfox: 0,
+            refCount: 0,
+            referredBy: "",
+            tasks: {}
+        };
+
         let energy = 500;
         const maxEnergy = 500;
 
-        const scoreEl = document.getElementById('score');
-        const tfoxEl = document.getElementById('tfoxBalance');
-        const energyEl = document.getElementById('energy');
-        const energyFill = document.getElementById('energyFill');
-
-        updateUI();
-
-        document.getElementById('tapBtn').addEventListener('click', function() {
-            if (energy > 0) {
-                score += 1;
-                energy -= 1;
-                saveData();
-                updateUI();
-                if (tg && tg.HapticFeedback) {
-                    tg.HapticFeedback.impactOccurred('light');
-                }
-            }
-        });
-
-        function convertCoins() {
-            if (score < 100) {
-                alert("Minimum 100 Coins required to convert!");
-                return;
-            }
-            let earnedTfox = Math.floor(score / 100);
-            score = score % 100;
-            tfox += earnedTfox;
-            saveData();
-            updateUI();
-            alert("Success! You received " + earnedTfox + " TFOX!");
-        }
-
-        function withdrawTokens() {
-            if (!tonConnectUI || !tonConnectUI.connected) {
-                alert("Please connect your TON Wallet first from the top right button!");
-                return;
-            }
-            if (tfox < 10) {
-                alert("Minimum 10 TFOX required to withdraw!");
-                return;
-            }
-            const walletAddress = tonConnectUI.account.address;
-            alert("Withdraw Request Submitted!\nAmount: " + tfox + " TFOX\nWallet: " + walletAddress.slice(0, 8) + "...");
-            tfox = 0;
-            saveData();
-            updateUI();
-        }
-
-        function switchTab(tabId, btn) {
-            document.querySelectorAll('.tab-content').forEach(function(el) { el.classList.remove('active'); });
-            document.querySelectorAll('.nav-btn').forEach(function(el) { el.classList.remove('active'); });
-            document.getElementById(tabId).classList.add('active');
-            btn.classList.add('active');
-        }
-
-        function saveData() {
-            localStorage.setItem('tf_score', score);
-            localStorage.setItem('tf_tfox', tfox);
-        }
-
-        function updateUI() {
-            scoreEl.innerText = score;
-            tfoxEl.innerText = tfox;
-            energyEl.innerText = energy;
-            energyFill.style.width = (energy / maxEnergy * 100) + '%';
-        }
-
-        setInterval(function() {
-            if (energy < maxEnergy) {
-                energy += 1;
-                updateUI();
-            }
-        }, 1500);
-    </script>
-</body>
-</html>
+        async function loadUserData() {
+            try {
+                const res = await fetch(`${DB_URL}/users/${userId}.json`);
+                const data = await res.json();
+                if (data) {
+                    userData = { ...userData, ...data };
+                    if (!userData.tasks) userData.tasks = {};
+                } else {
+                    if (startParam && startParam !== userId) {
