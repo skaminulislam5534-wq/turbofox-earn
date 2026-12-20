@@ -19,6 +19,8 @@ body{margin:0;padding:15px;background:linear-gradient(180deg,#1a1a2e,#16213e);co
 .tab-content{display:none;flex-direction:column;align-items:center;justify-content:center;width:100%;flex-grow:1}
 .tab-content.active{display:flex}
 .tap-btn{width:185px;height:185px;border-radius:50%;background:radial-gradient(circle,#ff9800,#e65100);border:8px solid #ffb74d;box-shadow:0 0 35px rgba(255,152,0,.6);display:flex;align-items:center;justify-content:center;font-size:75px;cursor:pointer;transition:transform .08s;margin:12px 0}
+  .lb-list{max-height:210px;overflow-y:auto;margin-top:8px}
+.lb-item{display:flex;justify-content:space-between;align-items:center;background:rgba(0,0,0,.3);padding:8px 12px;border-radius:10px;margin-top:6px;font-size:13px}
 .tap-btn:active{transform:scale(.92)}
 .float-num{position:fixed;color:#ffd700;font-size:26px;font-weight:bold;pointer-events:none;text-shadow:0 2px 6px rgba(0,0,0,.7);animation:floatUp .8s ease-out forwards;z-index:999}
 @keyframes floatUp{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-85px) scale(1.2)}}
@@ -95,10 +97,18 @@ body{margin:0;padding:15px;background:linear-gradient(180deg,#1a1a2e,#16213e);co
 <button class="btn btn-green" onclick="withdrawTokens()">Withdraw TFOX</button>
 </div>
 </div>
+<div id="topTab" class="tab-content">
+<div class="card">
+<h3 style="margin:0 0 6px 0">🏆 Top Referrers</h3>
+<p style="font-size:11px;color:#ffd700;margin:0 0 8px 0">Weekly Top 10 Win Bonus $TFOX!</p>
+<div id="leaderboardList" class="lb-list"><p style="font-size:12px;color:#ccc">Loading...</p></div>
+</div>
+</div>
 <div class="nav-bar">
 <button class="nav-btn active" onclick="switchTab('tapTab',this)">🔥 Tap</button>
 <button class="nav-btn" onclick="switchTab('tasksTab',this)">📋 Tasks</button>
 <button class="nav-btn" onclick="switchTab('friendsTab',this)">👥 Friends</button>
+<button class="nav-btn" onclick="switchTab('topTab',this)">🏆 Top</button>
 <button class="nav-btn" onclick="switchTab('walletTab',this)">👛 Wallet</button>
 </div>
 <script>
@@ -253,6 +263,22 @@ alert("🎉 Airdrop Wallet Registered!\n\nYour "+userData.tfox+" TFOX is locked 
 document.querySelectorAll(".tab-content").forEach(function(e){e.classList.remove("active");});
 document.querySelectorAll(".nav-btn").forEach(function(e){e.classList.remove("active");});
 document.getElementById(id).classList.add("active");btn.classList.add("active");
+if(id==="topTab")loadLeaderboard();
+}function loadLeaderboard(){
+var list=document.getElementById("leaderboardList");
+list.innerHTML="<p style='font-size:12px;color:#ccc'>Loading...</p>";
+fetch(DB_URL+"/users.json").then(function(r){return r.json();}).then(function(d){
+if(!d){list.innerHTML="<p style='font-size:12px'>No players yet!</p>";return;}
+var arr=[];
+for(var k in d){if(d[k]&&d[k].name)arr.push({name:d[k].name,refs:d[k].refCount||0});}
+arr.sort(function(a,b){return b.refs-a.refs;});
+var top10=arr.slice(0,10),html="";
+top10.forEach(function(u,i){
+var medal=i===0?"🥇":(i===1?"🥈":(i===2?"🥉":"#"+(i+1)));
+html+="<div class='lb-item'><span><b>"+medal+"</b> "+u.name+"</span><span style='color:#00e676;font-weight:bold'>"+u.refs+" Refs</span></div>";
+});
+list.innerHTML=html||"<p style='font-size:12px'>No data</p>";
+}).catch(function(){list.innerHTML="<p style='font-size:12px;color:#ff5252'>Failed to load</p>";});
 }function updateUI(){
 document.getElementById("score").innerText=userData.score;
 document.getElementById("tfoxBalance").innerText=userData.tfox;
