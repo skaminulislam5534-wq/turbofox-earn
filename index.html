@@ -5,10 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>TurboFox Earn</title>
     <script src="https://telegram.org"></script>
+    <script src="https://unpkg.com"></script>
     <style>
         body {
             margin: 0;
-            padding: 20px;
+            padding: 15px;
             background: linear-gradient(180deg, #1a1a2e 0%, #16213e 100%);
             color: white;
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -16,24 +17,44 @@
             flex-direction: column;
             align-items: center;
             justify-content: space-between;
-            height: 92vh;
+            height: 94vh;
             user-select: none;
             -webkit-tap-highlight-color: transparent;
+            box-sizing: border-box;
         }
-        .header { text-align: center; }
+        .top-bar {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .user-info { font-size: 16px; font-weight: bold; }
         .balance-box {
             background: rgba(255, 255, 255, 0.1);
-            padding: 15px 35px;
-            border-radius: 20px;
-            font-size: 32px;
-            font-weight: bold;
-            color: #ffd700;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            padding: 12px 25px;
+            border-radius: 18px;
+            text-align: center;
             margin-top: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
         }
+        .coin-text { font-size: 28px; font-weight: bold; color: #ffd700; }
+        .token-text { font-size: 15px; color: #00e676; margin-top: 4px; font-weight: bold; }
+        
+        /* Tabs Content */
+        .tab-content {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            flex-grow: 1;
+        }
+        .tab-content.active { display: flex; }
+
+        /* Tap Button */
         .tap-btn {
-            width: 210px;
-            height: 210px;
+            width: 195px;
+            height: 195px;
             border-radius: 50%;
             background: radial-gradient(circle, #ff9800, #e65100);
             border: 8px solid #ffb74d;
@@ -41,44 +62,102 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 85px;
+            font-size: 80px;
             cursor: pointer;
             transition: transform 0.08s;
+            margin: 15px 0;
         }
         .tap-btn:active { transform: scale(0.92); }
-        .energy-bar {
-            width: 100%;
-            max-width: 300px;
+
+        .energy-bar { width: 100%; max-width: 280px; text-align: center; }
+        .progress { background: #333; border-radius: 10px; height: 12px; overflow: hidden; margin-top: 6px; }
+        .progress-fill { background: #00e676; height: 100%; width: 100%; transition: width 0.2s; }
+
+        /* Wallet & Withdraw Card */
+        .card {
+            background: rgba(255, 255, 255, 0.08);
+            padding: 20px;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 320px;
             text-align: center;
         }
-        .progress {
-            background: #333;
-            border-radius: 10px;
-            height: 14px;
-            overflow: hidden;
-            margin-top: 8px;
-        }
-        .progress-fill {
-            background: #00e676;
-            height: 100%;
+        .btn {
+            background: #ff9800;
+            color: #000;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: bold;
             width: 100%;
-            transition: width 0.2s;
+            margin-top: 12px;
+            cursor: pointer;
         }
+        .btn-green { background: #00e676; }
+        .btn:disabled { background: #555; color: #999; }
+
+        /* Bottom Navigation */
+        .nav-bar {
+            display: flex;
+            width: 100%;
+            max-width: 340px;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 15px;
+            padding: 6px;
+            gap: 8px;
+        }
+        .nav-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 10px;
+            background: transparent;
+            color: white;
+            font-weight: bold;
+            font-size: 15px;
+            cursor: pointer;
+        }
+        .nav-btn.active { background: #ff9800; color: black; }
     </style>
 </head>
 <body>
-    <div class="header">
-        <h3 id="username">Welcome, Player!</h3>
-        <div class="balance-box">🪙 <span id="score">0</span></div>
+
+    <div class="top-bar">
+        <div class="user-info" id="username">🦊 TurboFox</div>
+        <div id="ton-connect"></div>
     </div>
 
-    <div class="tap-btn" id="tapBtn">🦊</div>
+    <div class="balance-box">
+        <div class="coin-text">🪙 <span id="score">0</span></div>
+        <div class="token-text">💎 <span id="tfoxBalance">0</span> TFOX</div>
+    </div>
 
-    <div class="energy-bar">
-        <div>⚡ Energy: <span id="energy">500</span> / 500</div>
-        <div class="progress">
-            <div class="progress-fill" id="energyFill"></div>
+    <!-- Tap Screen -->
+    <div id="tapTab" class="tab-content active">
+        <div class="tap-btn" id="tapBtn">🦊</div>
+        <div class="energy-bar">
+            <div>⚡ Energy: <span id="energy">500</span> / 500</div>
+            <div class="progress"><div class="progress-fill" id="energyFill"></div></div>
         </div>
+    </div>
+
+    <!-- Wallet & Withdraw Screen -->
+    <div id="walletTab" class="tab-content">
+        <div class="card">
+            <h3>💎 TFOX Token Wallet</h3>
+            <p style="font-size: 13px; color: #ccc;">Rate: 100 Coins = 1 TFOX</p>
+            <button class="btn" onclick="convertCoins()">Convert All Coins to TFOX</button>
+            <hr style="border-color: rgba(255,255,255,0.1); margin: 15px 0;">
+            <p style="font-size: 13px; color: #ccc;">Min Withdraw: 10 TFOX</p>
+            <button class="btn btn-green" onclick="withdrawTokens()">Withdraw TFOX</button>
+        </div>
+    </div>
+
+    <!-- Bottom Menu -->
+    <div class="nav-bar">
+        <button class="nav-btn active" onclick="switchTab('tapTab', this)">🔥 Tap</button>
+        <button class="nav-btn" onclick="switchTab('walletTab', this)">👛 Wallet</button>
     </div>
 
     <script>
@@ -86,32 +165,81 @@
         tg.expand();
 
         if (tg.initDataUnsafe?.user?.first_name) {
-            document.getElementById('username').innerText = "Hi, " + tg.initDataUnsafe.user.first_name + "!";
+            document.getElementById('username').innerText = "🦊 " + tg.initDataUnsafe.user.first_name;
         }
 
+        // Initialize TON Connect
+        const tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
+            manifestUrl: 'https://github.io',
+            buttonRootId: 'ton-connect'
+        });
+
         let score = parseInt(localStorage.getItem('tf_score')) || 0;
+        let tfox = parseFloat(localStorage.getItem('tf_tfox')) || 0;
         let energy = 500;
         const maxEnergy = 500;
 
         const scoreEl = document.getElementById('score');
+        const tfoxEl = document.getElementById('tfoxBalance');
         const energyEl = document.getElementById('energy');
         const energyFill = document.getElementById('energyFill');
-        const tapBtn = document.getElementById('tapBtn');
 
-        scoreEl.innerText = score;
+        updateUI();
 
-        tapBtn.addEventListener('click', () => {
+        document.getElementById('tapBtn').addEventListener('click', () => {
             if (energy > 0) {
                 score += 1;
                 energy -= 1;
-                scoreEl.innerText = score;
-                localStorage.setItem('tf_score', score);
-                updateEnergy();
+                saveData();
+                updateUI();
                 if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
             }
         });
 
-        function updateEnergy() {
+        function convertCoins() {
+            if (score < 100) {
+                tg.showAlert("Minimum 100 Coins required to convert!");
+                return;
+            }
+            let earnedTfox = Math.floor(score / 100);
+            score = score % 100;
+            tfox += earnedTfox;
+            saveData();
+            updateUI();
+            tg.showAlert("Success! You received " + earnedTfox + " TFOX!");
+        }
+
+        function withdrawTokens() {
+            if (!tonConnectUI.connected) {
+                tg.showAlert("Please connect your TON Wallet first from the top right button!");
+                return;
+            }
+            if (tfox < 10) {
+                tg.showAlert("Minimum 10 TFOX required to withdraw!");
+                return;
+            }
+            const walletAddress = tonConnectUI.account.address;
+            tg.showAlert("Withdraw Request Submitted!\nAmount: " + tfox + " TFOX\nWallet: " + walletAddress.slice(0, 8) + "...");
+            tfox = 0;
+            saveData();
+            updateUI();
+        }
+
+        function switchTab(tabId, btn) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            btn.classList.add('active');
+        }
+
+        function saveData() {
+            localStorage.setItem('tf_score', score);
+            localStorage.setItem('tf_tfox', tfox);
+        }
+
+        function updateUI() {
+            scoreEl.innerText = score;
+            tfoxEl.innerText = tfox;
             energyEl.innerText = energy;
             energyFill.style.width = (energy / maxEnergy * 100) + '%';
         }
@@ -119,10 +247,9 @@
         setInterval(() => {
             if (energy < maxEnergy) {
                 energy += 1;
-                updateEnergy();
+                updateUI();
             }
         }, 1500);
     </script>
 </body>
 </html>
-
