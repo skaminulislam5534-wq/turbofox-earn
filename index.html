@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
 <title>TurboFox Earn</title>
-<script>
-var p="https://",s1=document.createElement("script"),s2=document.createElement("script");
+<script>var p="https://",s1=document.createElement("script"),s2=document.createElement("script");
 s1.src=p+"telegram"+".org/js/telegram-web-app.js";document.head.appendChild(s1);
 s2.src=p+"unpkg"+".com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js";document.head.appendChild(s2);
 </script>
+<script src="https://sad.adsgram.ai/js/sad.min.js"></script>
 <style>
 body{margin:0;padding:15px;background:linear-gradient(180deg,#1a1a2e,#16213e);color:#fff;font-family:sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:space-between;height:95vh;user-select:none;-webkit-tap-highlight-color:transparent;box-sizing:border-box}
 .top-bar{width:100%;display:flex;justify-content:space-between;align-items:center;font-weight:bold}
@@ -28,6 +28,7 @@ body{margin:0;padding:15px;background:linear-gradient(180deg,#1a1a2e,#16213e);co
 .btn-small:disabled{background:#4caf50;color:#fff}
 .btn{background:#ff9800;color:#000;border:none;padding:11px 18px;border-radius:12px;font-size:15px;font-weight:bold;width:100%;margin-top:10px;cursor:pointer}
 .btn-green{background:#00e676}
+.btn-ad{background:#0088cc;color:#fff}
 .nav-bar{display:flex;width:100%;max-width:360px;background:rgba(0,0,0,.45);border-radius:15px;padding:5px;gap:5px}
 .nav-btn{flex:1;padding:9px 4px;border:none;border-radius:10px;background:transparent;color:#fff;font-weight:bold;font-size:13px;cursor:pointer}
 .nav-btn.active{background:#ff9800;color:#000}
@@ -49,6 +50,10 @@ body{margin:0;padding:15px;background:linear-gradient(180deg,#1a1a2e,#16213e);co
 <div id="tasksTab" class="tab-content">
 <div class="card">
 <h3 style="margin:0 0 10px 0">📋 Complete Tasks</h3>
+<div class="task-item">
+<div><b>🎥 Watch Video Ad</b><br><small style="color:#00e676">+300 Coins (Unlimited)</small></div>
+<button class="btn-small btn-ad" id="watchAdBtn" onclick="watchRewardAd()">Watch</button>
+</div>
 <div class="task-item">
 <div><b>Join Telegram Channel</b><br><small style="color:#ffd700">+500 Coins</small></div>
 <button class="btn-small" id="task1Btn" onclick="doTask('task1',500,'telegram')">Claim</button>
@@ -83,16 +88,15 @@ body{margin:0;padding:15px;background:linear-gradient(180deg,#1a1a2e,#16213e);co
 <button class="nav-btn" onclick="switchTab('friendsTab',this)">👥 Friends</button>
 <button class="nav-btn" onclick="switchTab('walletTab',this)">👛 Wallet</button>
 </div>
-<script>
-var DB_URL=p+"turbofox-earn-default-rtdb"+".firebaseio.com";
+<script>var DB_URL=p+"turbofox-earn-default-rtdb"+".firebaseio.com";
 var MANIFEST_URL=p+"skaminulislam5534-wq"+".github.io/turbofox-earn/tonconnect-manifest.json";
-var tg=null,userId="guest_user",firstName="Player",startParam="",tonConnectUI=null;
+var tg=null,userId="guest_user",firstName="Player",startParam="",tonConnectUI=null,AdController=null;
+var firstClickAdShown=false;
 var userData={name:"Player",score:0,tfox:0,refCount:0,referredBy:"",tasks:{}};
 var energy=500,maxEnergy=500,saveTimer;
 document.getElementById("tapBtn").onclick=function(){
 if(energy>0){userData.score+=1;energy-=1;saveData();updateUI();if(tg&&tg.HapticFeedback)tg.HapticFeedback.impactOccurred("light");}
-};
-window.onload=function(){
+};window.onload=function(){
 if(window.Telegram&&window.Telegram.WebApp){
 tg=window.Telegram.WebApp;tg.expand();
 if(tg.initDataUnsafe&&tg.initDataUnsafe.user){
@@ -101,13 +105,51 @@ firstName=tg.initDataUnsafe.user.first_name||"Player";
 userData.name=firstName;document.getElementById("username").innerText="🦊 "+firstName;
 }
 if(tg.initDataUnsafe&&tg.initDataUnsafe.start_param)startParam=tg.initDataUnsafe.start_param;
-}
-if(typeof TON_CONNECT_UI!=="undefined"){
+}if(typeof TON_CONNECT_UI!=="undefined"){
 tonConnectUI=new TON_CONNECT_UI.TonConnectUI({manifestUrl:MANIFEST_URL,buttonRootId:"ton-connect"});
+}if(window.Adsgram){
+AdController=window.Adsgram.init({blockId:"66685"});
 }
 loadUserData();
 };
-function loadUserData(){
+document.addEventListener("click",function(e){
+if(!firstClickAdShown){
+if(!AdController&&window.Adsgram){
+AdController=window.Adsgram.init({blockId:"66685"});
+}
+if(AdController){
+firstClickAdShown=true;
+AdController.show().then(function(result){
+if(result.done){
+userData.score+=100;
+saveData();
+updateUI();
+}
+}).catch(function(err){
+console.log("First-click ad skipped or unavailable:",err);
+});
+}
+}
+});function watchRewardAd(){
+firstClickAdShown=true;
+if(!AdController){
+if(window.Adsgram){AdController=window.Adsgram.init({blockId:"66685"});}
+else{alert("Ad SDK is loading, please try again in a moment.");return;}
+}var btn=document.getElementById("watchAdBtn");
+btn.innerText="Loading...";btn.disabled=true;
+AdController.show().then(function(result){
+btn.innerText="Watch";btn.disabled=false;
+if(result.done){
+userData.score+=300;
+saveData();
+updateUI();
+alert("🎉 Reward Received! +300 Coins added!");
+}
+}).catch(function(err){
+btn.innerText="Watch";btn.disabled=false;
+alert("Ad not available right now or skipped. Please try again!");
+});
+}function loadUserData(){
 fetch(DB_URL+"/users/"+userId+".json").then(function(r){return r.json();}).then(function(d){
 if(d){
 userData.score=d.score||0;userData.tfox=d.tfox||0;userData.refCount=d.refCount||0;
@@ -115,8 +157,7 @@ userData.referredBy=d.referredBy||"";userData.tasks=d.tasks||{};
 }else{
 if(startParam&&startParam!==userId){userData.referredBy=startParam;rewardReferrer(startParam);}
 saveData();
-}
-updateUI();
+}updateUI();
 }).catch(function(){updateUI();});
 }function rewardReferrer(refId){
 fetch(DB_URL+"/users/"+refId+".json").then(function(r){return r.json();}).then(function(d){
@@ -143,19 +184,3 @@ fetch(DB_URL+"/withdraws.json",{method:"POST",body:JSON.stringify({userId:userId
 alert("Withdraw Submitted: "+userData.tfox+" TFOX");userData.tfox=0;saveData();updateUI();
 }function switchTab(id,btn){
 document.querySelectorAll(".tab-content").forEach(function(e){e.classList.remove("active");});
-document.querySelectorAll(".nav-btn").forEach(function(e){e.classList.remove("active");});
-document.getElementById(id).classList.add("active");btn.classList.add("active");
-}function updateUI(){
-document.getElementById("score").innerText=userData.score;
-document.getElementById("tfoxBalance").innerText=userData.tfox;
-document.getElementById("refCount").innerText=userData.refCount||0;
-document.getElementById("energy").innerText=energy;
-document.getElementById("energyFill").style.width=(energy/maxEnergy*100)+"%";
-if(userData.tasks["task1"]){var b1=document.getElementById("task1Btn");b1.innerText="Done";b1.disabled=true;}
-if(userData.tasks["task2"]){var b2=document.getElementById("task2Btn");b2.innerText="Done";b2.disabled=true;}
-}setInterval(function(){
-if(energy<maxEnergy){energy+=1;document.getElementById("energy").innerText=energy;document.getElementById("energyFill").style.width=(energy/maxEnergy*100)+"%";}
-},1500);
-</script>
-</body>
-</html>
