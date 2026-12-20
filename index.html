@@ -1,1 +1,128 @@
-<h1>TurboFox Earn Coming Soon!</h1>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>TurboFox Earn</title>
+    <script src="https://telegram.org"></script>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(180deg, #1a1a2e 0%, #16213e 100%);
+            color: white;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            height: 92vh;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .header { text-align: center; }
+        .balance-box {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px 35px;
+            border-radius: 20px;
+            font-size: 32px;
+            font-weight: bold;
+            color: #ffd700;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            margin-top: 10px;
+        }
+        .tap-btn {
+            width: 210px;
+            height: 210px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #ff9800, #e65100);
+            border: 8px solid #ffb74d;
+            box-shadow: 0 0 35px rgba(255, 152, 0, 0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 85px;
+            cursor: pointer;
+            transition: transform 0.08s;
+        }
+        .tap-btn:active { transform: scale(0.92); }
+        .energy-bar {
+            width: 100%;
+            max-width: 300px;
+            text-align: center;
+        }
+        .progress {
+            background: #333;
+            border-radius: 10px;
+            height: 14px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+        .progress-fill {
+            background: #00e676;
+            height: 100%;
+            width: 100%;
+            transition: width 0.2s;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h3 id="username">Welcome, Player!</h3>
+        <div class="balance-box">🪙 <span id="score">0</span></div>
+    </div>
+
+    <div class="tap-btn" id="tapBtn">🦊</div>
+
+    <div class="energy-bar">
+        <div>⚡ Energy: <span id="energy">500</span> / 500</div>
+        <div class="progress">
+            <div class="progress-fill" id="energyFill"></div>
+        </div>
+    </div>
+
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.expand();
+
+        if (tg.initDataUnsafe?.user?.first_name) {
+            document.getElementById('username').innerText = "Hi, " + tg.initDataUnsafe.user.first_name + "!";
+        }
+
+        let score = parseInt(localStorage.getItem('tf_score')) || 0;
+        let energy = 500;
+        const maxEnergy = 500;
+
+        const scoreEl = document.getElementById('score');
+        const energyEl = document.getElementById('energy');
+        const energyFill = document.getElementById('energyFill');
+        const tapBtn = document.getElementById('tapBtn');
+
+        scoreEl.innerText = score;
+
+        tapBtn.addEventListener('click', () => {
+            if (energy > 0) {
+                score += 1;
+                energy -= 1;
+                scoreEl.innerText = score;
+                localStorage.setItem('tf_score', score);
+                updateEnergy();
+                if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
+            }
+        });
+
+        function updateEnergy() {
+            energyEl.innerText = energy;
+            energyFill.style.width = (energy / maxEnergy * 100) + '%';
+        }
+
+        setInterval(() => {
+            if (energy < maxEnergy) {
+                energy += 1;
+                updateEnergy();
+            }
+        }, 1500);
+    </script>
+</body>
+</html>
+
