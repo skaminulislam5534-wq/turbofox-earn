@@ -4,10 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>TurboFox Earn</title>
-    <script>
-        document.write('<scr'+'ipt src="https://telegram' + '.org/js/telegram-web-app.js"></scr'+'ipt>');
-        document.write('<scr'+'ipt src="https://unpkg' + '.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></scr'+'ipt>');
-    </script>
+    <script src="https://telegram.org"></script>
+    <script src="https://unpkg.com"></script>
     <style>
         body {
             margin: 0;
@@ -36,7 +34,6 @@
         }
         .coin-text { font-size: 26px; font-weight: bold; color: #ffd700; }
         .token-text { font-size: 14px; color: #00e676; margin-top: 3px; font-weight: bold; }
-        
         .tab-content {
             display: none;
             flex-direction: column;
@@ -47,7 +44,6 @@
             overflow-y: auto;
         }
         .tab-content.active { display: flex; }
-
         .tap-btn {
             width: 185px;
             height: 185px;
@@ -64,11 +60,9 @@
             margin: 12px 0;
         }
         .tap-btn:active { transform: scale(0.92); }
-
         .energy-bar { width: 100%; max-width: 280px; text-align: center; font-size: 14px; }
         .progress { background: #333; border-radius: 10px; height: 10px; overflow: hidden; margin-top: 5px; }
         .progress-fill { background: #00e676; height: 100%; width: 100%; transition: width 0.2s; }
-
         .card {
             background: rgba(255, 255, 255, 0.08);
             padding: 16px;
@@ -102,7 +96,6 @@
             cursor: pointer;
         }
         .btn-small:disabled { background: #4caf50; color: white; }
-
         .btn {
             background: #ff9800;
             color: #000;
@@ -116,7 +109,6 @@
             cursor: pointer;
         }
         .btn-green { background: #00e676; }
-
         .nav-bar {
             display: flex;
             width: 100%;
@@ -152,7 +144,6 @@
         <div class="token-text">💎 <span id="tfoxBalance">0</span> TFOX</div>
     </div>
 
-    <!-- 1. Tap Tab -->
     <div id="tapTab" class="tab-content active">
         <div class="tap-btn" id="tapBtn">🦊</div>
         <div class="energy-bar">
@@ -161,7 +152,6 @@
         </div>
     </div>
 
-    <!-- 2. Tasks Tab -->
     <div id="tasksTab" class="tab-content">
         <div class="card">
             <h3 style="margin: 0 0 10px 0;">📋 Complete Tasks</h3>
@@ -170,7 +160,7 @@
                     <div class="task-title">Join Telegram Channel</div>
                     <div class="task-reward">+500 Coins</div>
                 </div>
-                <button class="btn-small" id="task1Btn" onclick="doTask('task1', 500, 'https://t' + '.me/telegram')">Claim</button>
+                <button class="btn-small" id="task1Btn" onclick="doTask('task1', 500, 'https://t.me')">Claim</button>
             </div>
             <div class="task-item">
                 <div class="task-info">
@@ -182,7 +172,6 @@
         </div>
     </div>
 
-    <!-- 3. Friends / Referral Tab -->
     <div id="friendsTab" class="tab-content">
         <div class="card">
             <h3 style="margin: 0 0 8px 0;">👥 Invite Friends</h3>
@@ -194,7 +183,6 @@
         </div>
     </div>
 
-    <!-- 4. Wallet Tab -->
     <div id="walletTab" class="tab-content">
         <div class="card">
             <h3 style="margin: 0 0 8px 0;">💎 TFOX Wallet</h3>
@@ -206,7 +194,6 @@
         </div>
     </div>
 
-    <!-- Bottom Menu -->
     <div class="nav-bar">
         <button class="nav-btn active" onclick="switchTab('tapTab', this)">🔥 Tap</button>
         <button class="nav-btn" onclick="switchTab('tasksTab', this)">📋 Tasks</button>
@@ -215,7 +202,8 @@
     </div>
 
     <script>
-        const DB_URL = "https://turbofox-earn-default-rtdb" + ".firebaseio.com";
+        const DB_URL = "https://firebaseio.com";
+        const MANIFEST_URL = "https://github.io";
 
         let tg = window.Telegram ? window.Telegram.WebApp : null;
         let userId = "guest_user";
@@ -237,9 +225,8 @@
         let tonConnectUI;
         window.addEventListener('load', function() {
             if (typeof TON_CONNECT_UI !== 'undefined') {
-                const mUrl = 'https://skaminulislam5534-wq' + '.github.io/turbofox-earn/tonconnect-manifest.json';
                 tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
-                    manifestUrl: mUrl,
+                    manifestUrl: MANIFEST_URL,
                     buttonRootId: 'ton-connect'
                 });
             }
@@ -260,10 +247,16 @@
 
         async function loadUserData() {
             try {
-                const res = await fetch(`${DB_URL}/users/${userId}.json`);
+                const res = await fetch(DB_URL + "/users/" + userId + ".json");
                 const data = await res.json();
                 if (data) {
-                    userData = { ...userData, ...data };
+                    userData = Object.assign({}, userData, data);
                     if (!userData.tasks) userData.tasks = {};
                 } else {
                     if (startParam && startParam !== userId) {
+                        userData.referredBy = startParam;
+                        rewardReferrer(startParam);
+                    }
+                    saveData();
+                }
+            } catch (e) { console.log(e); }
