@@ -1,213 +1,161 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>TurboFox Earn</title>
-    <script>
-        var h = "https://";
-        var s1 = document.createElement("script");
-        s1.src = h + "telegram" + ".org/js/telegram-web-app.js";
-        document.head.appendChild(s1);
-
-        var s2 = document.createElement("script");
-        s2.src = h + "unpkg" + ".com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js";
-        document.head.appendChild(s2);
-    </script>
-    <style>
-        body {
-            margin: 0; padding: 15px;
-            background: linear-gradient(180deg, #1a1a2e 0%, #16213e 100%);
-            color: white; font-family: sans-serif;
-            display: flex; flex-direction: column;
-            align-items: center; justify-content: space-between;
-            height: 95vh; user-select: none;
-            -webkit-tap-highlight-color: transparent; box-sizing: border-box;
-        }
-        .top-bar { width: 100%; display: flex; justify-content: space-between; align-items: center; }
-        .user-info { font-size: 15px; font-weight: bold; }
-        .balance-box {
-            background: rgba(255, 255, 255, 0.1); padding: 10px 25px;
-            border-radius: 18px; text-align: center; margin-top: 8px;
-        }
-        .coin-text { font-size: 26px; font-weight: bold; color: #ffd700; }
-        .token-text { font-size: 14px; color: #00e676; margin-top: 3px; font-weight: bold; }
-        .tab-content {
-            display: none; flex-direction: column; align-items: center;
-            justify-content: center; width: 100%; flex-grow: 1;
-        }
-        .tab-content.active { display: flex; }
-        .tap-btn {
-            width: 185px; height: 185px; border-radius: 50%;
-            background: radial-gradient(circle, #ff9800, #e65100);
-            border: 8px solid #ffb74d; box-shadow: 0 0 35px rgba(255, 152, 0, 0.6);
-            display: flex; align-items: center; justify-content: center;
-            font-size: 75px; cursor: pointer; transition: transform 0.08s; margin: 12px 0;
-        }
-        .tap-btn:active { transform: scale(0.92); }
-        .energy-bar { width: 100%; max-width: 280px; text-align: center; font-size: 14px; }
-        .progress { background: #333; border-radius: 10px; height: 10px; overflow: hidden; margin-top: 5px; }
-        .progress-fill { background: #00e676; height: 100%; width: 100%; transition: width 0.2s; }
-        .card {
-            background: rgba(255, 255, 255, 0.08); padding: 16px; border-radius: 16px;
-            width: 92%; max-width: 340px; text-align: center; margin-bottom: 10px; box-sizing: border-box;
-        }
-        .task-item {
-            display: flex; justify-content: space-between; align-items: center;
-            background: rgba(0, 0, 0, 0.25); padding: 10px 12px; border-radius: 12px; margin-top: 8px;
-        }
-        .task-info { text-align: left; }
-        .task-title { font-size: 14px; font-weight: bold; }
-        .task-reward { font-size: 12px; color: #ffd700; }
-        .btn-small {
-            background: #ff9800; color: black; border: none; padding: 7px 14px;
-            border-radius: 8px; font-weight: bold; font-size: 13px; cursor: pointer;
-        }
-        .btn-small:disabled { background: #4caf50; color: white; }
-        .btn {
-            background: #ff9800; color: #000; border: none; padding: 11px 18px;
-            border-radius: 12px; font-size: 15px; font-weight: bold; width: 100%; margin-top: 10px; cursor: pointer;
-        }
-        .btn-green { background: #00e676; }
-        .nav-bar {
-            display: flex; width: 100%; max-width: 360px;
-            background: rgba(0, 0, 0, 0.45); border-radius: 15px; padding: 5px; gap: 5px;
-        }
-        .nav-btn {
-            flex: 1; padding: 9px 4px; border: none; border-radius: 10px;
-            background: transparent; color: white; font-weight: bold; font-size: 13px; cursor: pointer;
-        }
-        .nav-btn.active { background: #ff9800; color: black; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>TurboFox Earn</title>
+<script>
+var p="https://",s1=document.createElement("script"),s2=document.createElement("script");
+s1.src=p+"telegram"+".org/js/telegram-web-app.js";document.head.appendChild(s1);
+s2.src=p+"unpkg"+".com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js";document.head.appendChild(s2);
+</script>
+<style>
+body{margin:0;padding:15px;background:linear-gradient(180deg,#1a1a2e,#16213e);color:#fff;font-family:sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:space-between;height:95vh;user-select:none;-webkit-tap-highlight-color:transparent;box-sizing:border-box}
+.top-bar{width:100%;display:flex;justify-content:space-between;align-items:center;font-weight:bold}
+.balance-box{background:rgba(255,255,255,.1);padding:10px 25px;border-radius:18px;text-align:center;margin-top:8px}
+.coin-text{font-size:26px;font-weight:bold;color:#ffd700}
+.token-text{font-size:14px;color:#00e676;margin-top:3px;font-weight:bold}
+.tab-content{display:none;flex-direction:column;align-items:center;justify-content:center;width:100%;flex-grow:1}
+.tab-content.active{display:flex}
+.tap-btn{width:185px;height:185px;border-radius:50%;background:radial-gradient(circle,#ff9800,#e65100);border:8px solid #ffb74d;box-shadow:0 0 35px rgba(255,152,0,.6);display:flex;align-items:center;justify-content:center;font-size:75px;cursor:pointer;transition:transform .08s;margin:12px 0}
+.tap-btn:active{transform:scale(.92)}
+.energy-bar{width:100%;max-width:280px;text-align:center;font-size:14px}
+.progress{background:#333;border-radius:10px;height:10px;overflow:hidden;margin-top:5px}
+.progress-fill{background:#00e676;height:100%;width:100%;transition:width .2s}
+.card{background:rgba(255,255,255,.08);padding:16px;border-radius:16px;width:92%;max-width:340px;text-align:center;box-sizing:border-box}
+.task-item{display:flex;justify-content:space-between;align-items:center;background:rgba(0,0,0,.25);padding:10px 12px;border-radius:12px;margin-top:8px;text-align:left}
+.btn-small{background:#ff9800;color:#000;border:none;padding:7px 14px;border-radius:8px;font-weight:bold;cursor:pointer}
+.btn-small:disabled{background:#4caf50;color:#fff}
+.btn{background:#ff9800;color:#000;border:none;padding:11px 18px;border-radius:12px;font-size:15px;font-weight:bold;width:100%;margin-top:10px;cursor:pointer}
+.btn-green{background:#00e676}
+.nav-bar{display:flex;width:100%;max-width:360px;background:rgba(0,0,0,.45);border-radius:15px;padding:5px;gap:5px}
+.nav-btn{flex:1;padding:9px 4px;border:none;border-radius:10px;background:transparent;color:#fff;font-weight:bold;font-size:13px;cursor:pointer}
+.nav-btn.active{background:#ff9800;color:#000}
+</style>
 </head>
 <body>
-    <div class="top-bar">
-        <div class="user-info" id="username">🦊 TurboFox</div>
-        <div id="ton-connect"></div>
-    </div>
-    <div class="balance-box">
-        <div class="coin-text">🪙 <span id="score">0</span></div>
-        <div class="token-text">💎 <span id="tfoxBalance">0</span> TFOX</div>
-    </div>
-    <div id="tapTab" class="tab-content active">
-        <div class="tap-btn" id="tapBtn">🦊</div>
-        <div class="energy-bar">
-            <div>⚡ Energy: <span id="energy">500</span> / 500</div>
-            <div class="progress"><div class="progress-fill" id="energyFill"></div></div>
-        </div>
-    </div>
-    <div id="tasksTab" class="tab-content">
-        <div class="card">
-            <h3 style="margin:0 0 10px 0;">📋 Complete Tasks</h3>
-            <div class="task-item">
-                <div class="task-info">
-                    <div class="task-title">Join Telegram Channel</div>
-                    <div class="task-reward">+500 Coins</div>
-                </div>
-                <button class="btn-small" id="task1Btn" onclick="doTask('task1', 500, 'telegram')">Claim</button>
-            </div>
-            <div class="task-item">
-                <div class="task-info">
-                    <div class="task-title">Daily Check-in Bonus</div>
-                    <div class="task-reward">+200 Coins</div>
-                </div>
-                <button class="btn-small" id="task2Btn" onclick="doTask('task2', 200, '')">Claim</button>
-            </div>
-        </div>
-    </div>
-    <div id="friendsTab" class="tab-content">
-        <div class="card">
-            <h3 style="margin:0 0 8px 0;">👥 Invite Friends</h3>
-            <p style="font-size:13px; color:#ccc; margin:0 0 12px 0;">Get <b>+1000 Coins</b> for every friend!</p>
-            <div style="background:rgba(0,0,0,0.3); padding:10px; border-radius:10px; font-size:13px;">
-                Total Referrals: <b id="refCount" style="color:#00e676;">0</b>
-            </div>
-            <button class="btn" onclick="copyRefLink()">📋 Copy Invite Link</button>
-        </div>
-    </div>
-    <div id="walletTab" class="tab-content">
-        <div class="card">
-            <h3 style="margin:0 0 8px 0;">💎 TFOX Wallet</h3>
-            <p style="font-size:12px; color:#ccc; margin:0;">Rate: 100 Coins = 1 TFOX</p>
-            <button class="btn" onclick="convertCoins()">Convert All Coins to TFOX</button>
-            <hr style="border-color:rgba(255,255,255,0.1); margin:12px 0;">
-            <p style="font-size:12px; color:#ccc; margin:0;">Min Withdraw: 10 TFOX</p>
-            <button class="btn btn-green" onclick="withdrawTokens()">Withdraw TFOX</button>
-        </div>
-    </div>
-    <div class="nav-bar">
-        <button class="nav-btn active" onclick="switchTab('tapTab', this)">🔥 Tap</button>
-        <button class="nav-btn" onclick="switchTab('tasksTab', this)">📋 Tasks</button>
-        <button class="nav-btn" onclick="switchTab('friendsTab', this)">👥 Friends</button>
-        <button class="nav-btn" onclick="switchTab('walletTab', this)">👛 Wallet</button>
-    </div>
-
-    <script>
-        var p = "https://";
-        var DB_URL = p + "turbofox-earn-default-rtdb" + ".firebaseio.com";
-        var MANIFEST_URL = p + "skaminulislam5534-wq" + ".github.io/turbofox-earn/tonconnect-manifest.json";
-
-        var tg = null;
-        var userId = "guest_user";
-        var firstName = "Player";
-        var startParam = "";
-        var tonConnectUI = null;
-        var userData = { name: "Player", score: 0, tfox: 0, refCount: 0, referredBy: "", tasks: {} };
-        var energy = 500;
-        var maxEnergy = 500;
-
-        document.getElementById("tapBtn").onclick = function() {
-            if (energy > 0) {
-                userData.score += 1;
-                energy -= 1;
-                saveData();
-                updateUI();
-                if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred("light");
-            }
-        };
-
-        window.onload = function() {
-            if (window.Telegram && window.Telegram.WebApp) {
-                tg = window.Telegram.WebApp;
-                tg.expand();
-                if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
-                    userId = tg.initDataUnsafe.user.id.toString();
-                    firstName = tg.initDataUnsafe.user.first_name || "Player";
-                    userData.name = firstName;
-                    document.getElementById("username").innerText = "🦊 " + firstName;
-                }
-                if (tg.initDataUnsafe && tg.initDataUnsafe.start_param) {
-                    startParam = tg.initDataUnsafe.start_param;
-                }
-            }
-            if (typeof TON_CONNECT_UI !== "undefined") {
-                tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
-                    manifestUrl: MANIFEST_URL,
-                    buttonRootId: "ton-connect"
-                });
-            }
-            loadUserData();
-        };
-
-        function loadUserData() {
-            fetch(DB_URL + "/users/" + userId + ".json")
-                .then(function(r) { return r.json(); })
-                .then(function(d) {
-                    if (d) {
-                        userData.score = d.score || 0;
-                        userData.tfox = d.tfox || 0;
-                        userData.refCount = d.refCount || 0;
-                        userData.referredBy = d.referredBy || "";
-                        userData.tasks = d.tasks || {};
-                    } else {
-                        if (startParam && startParam !== userId) {
-                            userData.referredBy = startParam;
-                            rewardReferrer(startParam);
-                        }
-                        saveData();
-                    }
-                    updateUI();
-                })
-                .catch(function() { updateUI(); });
-        }
-
+<div class="top-bar"><div id="username">🦊 TurboFox</div><div id="ton-connect"></div></div>
+<div class="balance-box">
+<div class="coin-text">🪙 <span id="score">0</span></div>
+<div class="token-text">💎 <span id="tfoxBalance">0</span> TFOX</div>
+</div>
+<div id="tapTab" class="tab-content active">
+<div class="tap-btn" id="tapBtn">🦊</div>
+<div class="energy-bar">
+<div>⚡ Energy: <span id="energy">500</span> / 500</div>
+<div class="progress"><div class="progress-fill" id="energyFill"></div></div>
+</div>
+</div>
+<div id="tasksTab" class="tab-content">
+<div class="card">
+<h3 style="margin:0 0 10px 0">📋 Complete Tasks</h3>
+<div class="task-item">
+<div><b>Join Telegram Channel</b><br><small style="color:#ffd700">+500 Coins</small></div>
+<button class="btn-small" id="task1Btn" onclick="doTask('task1',500,'telegram')">Claim</button>
+</div>
+<div class="task-item">
+<div><b>Daily Check-in Bonus</b><br><small style="color:#ffd700">+200 Coins</small></div>
+<button class="btn-small" id="task2Btn" onclick="doTask('task2',200,'')">Claim</button>
+</div>
+</div>
+</div>
+<div id="friendsTab" class="tab-content">
+<div class="card">
+<h3 style="margin:0 0 8px 0">👥 Invite Friends</h3>
+<p style="font-size:13px;color:#ccc;margin:0 0 12px 0">Get <b>+1000 Coins</b> for every friend!</p>
+<div style="background:rgba(0,0,0,.3);padding:10px;border-radius:10px;font-size:13px">Total Referrals: <b id="refCount" style="color:#00e676">0</b></div>
+<button class="btn" onclick="copyRefLink()">📋 Copy Invite Link</button>
+</div>
+</div>
+<div id="walletTab" class="tab-content">
+<div class="card">
+<h3 style="margin:0 0 8px 0">💎 TFOX Wallet</h3>
+<p style="font-size:12px;color:#ccc;margin:0">Rate: 100 Coins = 1 TFOX</p>
+<button class="btn" onclick="convertCoins()">Convert All Coins to TFOX</button>
+<hr style="border-color:rgba(255,255,255,.1);margin:12px 0">
+<p style="font-size:12px;color:#ccc;margin:0">Min Withdraw: 10 TFOX</p>
+<button class="btn btn-green" onclick="withdrawTokens()">Withdraw TFOX</button>
+</div>
+</div>
+<div class="nav-bar">
+<button class="nav-btn active" onclick="switchTab('tapTab',this)">🔥 Tap</button>
+<button class="nav-btn" onclick="switchTab('tasksTab',this)">📋 Tasks</button>
+<button class="nav-btn" onclick="switchTab('friendsTab',this)">👥 Friends</button>
+<button class="nav-btn" onclick="switchTab('walletTab',this)">👛 Wallet</button>
+</div>
+<script>
+var DB_URL=p+"turbofox-earn-default-rtdb"+".firebaseio.com";
+var MANIFEST_URL=p+"skaminulislam5534-wq"+".github.io/turbofox-earn/tonconnect-manifest.json";
+var tg=null,userId="guest_user",firstName="Player",startParam="",tonConnectUI=null;
+var userData={name:"Player",score:0,tfox:0,refCount:0,referredBy:"",tasks:{}};
+var energy=500,maxEnergy=500,saveTimer;
+document.getElementById("tapBtn").onclick=function(){
+if(energy>0){userData.score+=1;energy-=1;saveData();updateUI();if(tg&&tg.HapticFeedback)tg.HapticFeedback.impactOccurred("light");}
+};
+window.onload=function(){
+if(window.Telegram&&window.Telegram.WebApp){
+tg=window.Telegram.WebApp;tg.expand();
+if(tg.initDataUnsafe&&tg.initDataUnsafe.user){
+userId=tg.initDataUnsafe.user.id.toString();
+firstName=tg.initDataUnsafe.user.first_name||"Player";
+userData.name=firstName;document.getElementById("username").innerText="🦊 "+firstName;
+}
+if(tg.initDataUnsafe&&tg.initDataUnsafe.start_param)startParam=tg.initDataUnsafe.start_param;
+}
+if(typeof TON_CONNECT_UI!=="undefined"){
+tonConnectUI=new TON_CONNECT_UI.TonConnectUI({manifestUrl:MANIFEST_URL,buttonRootId:"ton-connect"});
+}
+loadUserData();
+};
+function loadUserData(){
+fetch(DB_URL+"/users/"+userId+".json").then(function(r){return r.json();}).then(function(d){
+if(d){
+userData.score=d.score||0;userData.tfox=d.tfox||0;userData.refCount=d.refCount||0;
+userData.referredBy=d.referredBy||"";userData.tasks=d.tasks||{};
+}else{
+if(startParam&&startParam!==userId){userData.referredBy=startParam;rewardReferrer(startParam);}
+saveData();
+}
+updateUI();
+}).catch(function(){updateUI();});
+}function rewardReferrer(refId){
+fetch(DB_URL+"/users/"+refId+".json").then(function(r){return r.json();}).then(function(d){
+if(d)fetch(DB_URL+"/users/"+refId+".json",{method:"PATCH",body:JSON.stringify({score:(d.score||0)+1000,refCount:(d.refCount||0)+1})});
+});}function saveData(){
+clearTimeout(saveTimer);
+saveTimer=setTimeout(function(){fetch(DB_URL+"/users/"+userId+".json",{method:"PUT",body:JSON.stringify(userData)});},600);
+}function doTask(id,reward,ch){
+if(userData.tasks[id])return;
+if(ch&&tg)tg.openTelegramLink(p+"t"+".me/"+ch);
+userData.tasks[id]=true;userData.score+=reward;saveData();updateUI();alert("Task Completed! +"+reward+" Coins!");
+}function copyRefLink(){
+var link=p+"t"+".me/TurboFoxTap_bot/earn?startapp="+userId;
+if(navigator.clipboard)navigator.clipboard.writeText(link);
+alert("Invite Link Copied!\n"+link);
+}function convertCoins(){
+if(userData.score<100){alert("Minimum 100 Coins required!");return;}
+var earned=Math.floor(userData.score/100);userData.score%=100;userData.tfox+=earned;
+saveData();updateUI();alert("You received "+earned+" TFOX!");
+}function withdrawTokens(){
+if(!tonConnectUI||!tonConnectUI.connected){alert("Connect TON Wallet first!");return;}
+if(userData.tfox<10){alert("Minimum 10 TFOX required!");return;}
+fetch(DB_URL+"/withdraws.json",{method:"POST",body:JSON.stringify({userId:userId,name:firstName,amount:userData.tfox,wallet:tonConnectUI.account.address,time:new Date().toLocaleString()})});
+alert("Withdraw Submitted: "+userData.tfox+" TFOX");userData.tfox=0;saveData();updateUI();
+}function switchTab(id,btn){
+document.querySelectorAll(".tab-content").forEach(function(e){e.classList.remove("active");});
+document.querySelectorAll(".nav-btn").forEach(function(e){e.classList.remove("active");});
+document.getElementById(id).classList.add("active");btn.classList.add("active");
+}function updateUI(){
+document.getElementById("score").innerText=userData.score;
+document.getElementById("tfoxBalance").innerText=userData.tfox;
+document.getElementById("refCount").innerText=userData.refCount||0;
+document.getElementById("energy").innerText=energy;
+document.getElementById("energyFill").style.width=(energy/maxEnergy*100)+"%";
+if(userData.tasks["task1"]){var b1=document.getElementById("task1Btn");b1.innerText="Done";b1.disabled=true;}
+if(userData.tasks["task2"]){var b2=document.getElementById("task2Btn");b2.innerText="Done";b2.disabled=true;}
+}setInterval(function(){
+if(energy<maxEnergy){energy+=1;document.getElementById("energy").innerText=energy;document.getElementById("energyFill").style.width=(energy/maxEnergy*100)+"%";}
+},1500);
+</script>
+</body>
+</html>
