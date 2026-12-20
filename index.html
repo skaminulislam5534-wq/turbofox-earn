@@ -5,152 +5,90 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>TurboFox Earn</title>
     <script>
-        var s1 = document.createElement('script');
-        s1.src = 'https://' + 'telegram.org/js/telegram-web-app.js';
+        var h = "https://";
+        var s1 = document.createElement("script");
+        s1.src = h + "telegram" + ".org/js/telegram-web-app.js";
         document.head.appendChild(s1);
 
-        var s2 = document.createElement('script');
-        s2.src = 'https://' + 'https://unpkg.com';
+        var s2 = document.createElement("script");
+        s2.src = h + "unpkg" + ".com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js";
         document.head.appendChild(s2);
     </script>
     <style>
         body {
-            margin: 0;
-            padding: 15px;
+            margin: 0; padding: 15px;
             background: linear-gradient(180deg, #1a1a2e 0%, #16213e 100%);
-            color: white;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: space-between;
-            height: 95vh;
-            user-select: none;
-            -webkit-tap-highlight-color: transparent;
-            box-sizing: border-box;
+            color: white; font-family: sans-serif;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: space-between;
+            height: 95vh; user-select: none;
+            -webkit-tap-highlight-color: transparent; box-sizing: border-box;
         }
         .top-bar { width: 100%; display: flex; justify-content: space-between; align-items: center; }
         .user-info { font-size: 15px; font-weight: bold; }
         .balance-box {
-            background: rgba(255, 255, 255, 0.1);
-            padding: 10px 25px;
-            border-radius: 18px;
-            text-align: center;
-            margin-top: 8px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            background: rgba(255, 255, 255, 0.1); padding: 10px 25px;
+            border-radius: 18px; text-align: center; margin-top: 8px;
         }
         .coin-text { font-size: 26px; font-weight: bold; color: #ffd700; }
         .token-text { font-size: 14px; color: #00e676; margin-top: 3px; font-weight: bold; }
         .tab-content {
-            display: none;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            width: 100%;
-            flex-grow: 1;
-            overflow-y: auto;
+            display: none; flex-direction: column; align-items: center;
+            justify-content: center; width: 100%; flex-grow: 1;
         }
         .tab-content.active { display: flex; }
         .tap-btn {
-            width: 185px;
-            height: 185px;
-            border-radius: 50%;
+            width: 185px; height: 185px; border-radius: 50%;
             background: radial-gradient(circle, #ff9800, #e65100);
-            border: 8px solid #ffb74d;
-            box-shadow: 0 0 35px rgba(255, 152, 0, 0.6);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 75px;
-            cursor: pointer;
-            transition: transform 0.08s;
-            margin: 12px 0;
+            border: 8px solid #ffb74d; box-shadow: 0 0 35px rgba(255, 152, 0, 0.6);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 75px; cursor: pointer; transition: transform 0.08s; margin: 12px 0;
         }
         .tap-btn:active { transform: scale(0.92); }
         .energy-bar { width: 100%; max-width: 280px; text-align: center; font-size: 14px; }
         .progress { background: #333; border-radius: 10px; height: 10px; overflow: hidden; margin-top: 5px; }
         .progress-fill { background: #00e676; height: 100%; width: 100%; transition: width 0.2s; }
         .card {
-            background: rgba(255, 255, 255, 0.08);
-            padding: 16px;
-            border-radius: 16px;
-            width: 92%;
-            max-width: 340px;
-            text-align: center;
-            margin-bottom: 10px;
-            box-sizing: border-box;
+            background: rgba(255, 255, 255, 0.08); padding: 16px; border-radius: 16px;
+            width: 92%; max-width: 340px; text-align: center; margin-bottom: 10px; box-sizing: border-box;
         }
         .task-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: rgba(0, 0, 0, 0.25);
-            padding: 10px 12px;
-            border-radius: 12px;
-            margin-top: 8px;
+            display: flex; justify-content: space-between; align-items: center;
+            background: rgba(0, 0, 0, 0.25); padding: 10px 12px; border-radius: 12px; margin-top: 8px;
         }
         .task-info { text-align: left; }
         .task-title { font-size: 14px; font-weight: bold; }
         .task-reward { font-size: 12px; color: #ffd700; }
         .btn-small {
-            background: #ff9800;
-            color: black;
-            border: none;
-            padding: 7px 14px;
-            border-radius: 8px;
-            font-weight: bold;
-            font-size: 13px;
-            cursor: pointer;
+            background: #ff9800; color: black; border: none; padding: 7px 14px;
+            border-radius: 8px; font-weight: bold; font-size: 13px; cursor: pointer;
         }
         .btn-small:disabled { background: #4caf50; color: white; }
         .btn {
-            background: #ff9800;
-            color: #000;
-            border: none;
-            padding: 11px 18px;
-            border-radius: 12px;
-            font-size: 15px;
-            font-weight: bold;
-            width: 100%;
-            margin-top: 10px;
-            cursor: pointer;
+            background: #ff9800; color: #000; border: none; padding: 11px 18px;
+            border-radius: 12px; font-size: 15px; font-weight: bold; width: 100%; margin-top: 10px; cursor: pointer;
         }
         .btn-green { background: #00e676; }
         .nav-bar {
-            display: flex;
-            width: 100%;
-            max-width: 360px;
-            background: rgba(0, 0, 0, 0.45);
-            border-radius: 15px;
-            padding: 5px;
-            gap: 5px;
+            display: flex; width: 100%; max-width: 360px;
+            background: rgba(0, 0, 0, 0.45); border-radius: 15px; padding: 5px; gap: 5px;
         }
         .nav-btn {
-            flex: 1;
-            padding: 9px 4px;
-            border: none;
-            border-radius: 10px;
-            background: transparent;
-            color: white;
-            font-weight: bold;
-            font-size: 13px;
-            cursor: pointer;
+            flex: 1; padding: 9px 4px; border: none; border-radius: 10px;
+            background: transparent; color: white; font-weight: bold; font-size: 13px; cursor: pointer;
         }
         .nav-btn.active { background: #ff9800; color: black; }
     </style>
 </head>
 <body>
-
     <div class="top-bar">
         <div class="user-info" id="username">🦊 TurboFox</div>
         <div id="ton-connect"></div>
     </div>
-
     <div class="balance-box">
         <div class="coin-text">🪙 <span id="score">0</span></div>
         <div class="token-text">💎 <span id="tfoxBalance">0</span> TFOX</div>
     </div>
-
     <div id="tapTab" class="tab-content active">
         <div class="tap-btn" id="tapBtn">🦊</div>
         <div class="energy-bar">
@@ -158,10 +96,9 @@
             <div class="progress"><div class="progress-fill" id="energyFill"></div></div>
         </div>
     </div>
-
     <div id="tasksTab" class="tab-content">
         <div class="card">
-            <h3 style="margin: 0 0 10px 0;">📋 Complete Tasks</h3>
+            <h3 style="margin:0 0 10px 0;">📋 Complete Tasks</h3>
             <div class="task-item">
                 <div class="task-info">
                     <div class="task-title">Join Telegram Channel</div>
@@ -178,29 +115,26 @@
             </div>
         </div>
     </div>
-
     <div id="friendsTab" class="tab-content">
         <div class="card">
-            <h3 style="margin: 0 0 8px 0;">👥 Invite Friends</h3>
-            <p style="font-size: 13px; color: #ccc; margin: 0 0 12px 0;">Get <b>+1000 Coins</b> for every friend you invite!</p>
-            <div style="background: rgba(0,0,0,0.3); padding: 10px; border-radius: 10px; font-size: 13px;">
-                Total Referrals: <b id="refCount" style="color: #00e676;">0</b>
+            <h3 style="margin:0 0 8px 0;">👥 Invite Friends</h3>
+            <p style="font-size:13px; color:#ccc; margin:0 0 12px 0;">Get <b>+1000 Coins</b> for every friend!</p>
+            <div style="background:rgba(0,0,0,0.3); padding:10px; border-radius:10px; font-size:13px;">
+                Total Referrals: <b id="refCount" style="color:#00e676;">0</b>
             </div>
             <button class="btn" onclick="copyRefLink()">📋 Copy Invite Link</button>
         </div>
     </div>
-
     <div id="walletTab" class="tab-content">
         <div class="card">
-            <h3 style="margin: 0 0 8px 0;">💎 TFOX Wallet</h3>
-            <p style="font-size: 12px; color: #ccc; margin: 0;">Rate: 100 Coins = 1 TFOX</p>
+            <h3 style="margin:0 0 8px 0;">💎 TFOX Wallet</h3>
+            <p style="font-size:12px; color:#ccc; margin:0;">Rate: 100 Coins = 1 TFOX</p>
             <button class="btn" onclick="convertCoins()">Convert All Coins to TFOX</button>
-            <hr style="border-color: rgba(255,255,255,0.1); margin: 12px 0;">
-            <p style="font-size: 12px; color: #ccc; margin: 0;">Min Withdraw: 10 TFOX</p>
+            <hr style="border-color:rgba(255,255,255,0.1); margin:12px 0;">
+            <p style="font-size:12px; color:#ccc; margin:0;">Min Withdraw: 10 TFOX</p>
             <button class="btn btn-green" onclick="withdrawTokens()">Withdraw TFOX</button>
         </div>
     </div>
-
     <div class="nav-bar">
         <button class="nav-btn active" onclick="switchTab('tapTab', this)">🔥 Tap</button>
         <button class="nav-btn" onclick="switchTab('tasksTab', this)">📋 Tasks</button>
@@ -209,26 +143,28 @@
     </div>
 
     <script>
-        var DB_URL = "https://" + "https://firebaseio.com";
-        var MANIFEST_URL = "https://" + "skaminulislam5534-wq.github.io/turbofox-earn/tonconnect-manifest.json";
+        var p = "https://";
+        var DB_URL = p + "turbofox-earn-default-rtdb" + ".firebaseio.com";
+        var MANIFEST_URL = p + "skaminulislam5534-wq" + ".github.io/turbofox-earn/tonconnect-manifest.json";
 
         var tg = null;
         var userId = "guest_user";
         var firstName = "Player";
         var startParam = "";
         var tonConnectUI = null;
-
-        var userData = {
-            name: "Player",
-            score: 0,
-            tfox: 0,
-            refCount: 0,
-            referredBy: "",
-            tasks: {}
-        };
-
+        var userData = { name: "Player", score: 0, tfox: 0, refCount: 0, referredBy: "", tasks: {} };
         var energy = 500;
         var maxEnergy = 500;
+
+        document.getElementById("tapBtn").onclick = function() {
+            if (energy > 0) {
+                userData.score += 1;
+                energy -= 1;
+                saveData();
+                updateUI();
+                if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred("light");
+            }
+        };
 
         window.onload = function() {
             if (window.Telegram && window.Telegram.WebApp) {
@@ -238,27 +174,40 @@
                     userId = tg.initDataUnsafe.user.id.toString();
                     firstName = tg.initDataUnsafe.user.first_name || "Player";
                     userData.name = firstName;
-                    document.getElementById('username').innerText = "🦊 " + firstName;
+                    document.getElementById("username").innerText = "🦊 " + firstName;
                 }
                 if (tg.initDataUnsafe && tg.initDataUnsafe.start_param) {
                     startParam = tg.initDataUnsafe.start_param;
                 }
             }
-
-            if (typeof TON_CONNECT_UI !== 'undefined') {
+            if (typeof TON_CONNECT_UI !== "undefined") {
                 tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
                     manifestUrl: MANIFEST_URL,
-                    buttonRootId: 'ton-connect'
+                    buttonRootId: "ton-connect"
                 });
             }
-
             loadUserData();
         };
 
         function loadUserData() {
             fetch(DB_URL + "/users/" + userId + ".json")
-                .then(function(res) { return res.json(); })
-                .then(function(data) {
-                    if (data) {
-                        userData.score = data.score || 0;
-                        userData.tfox = data.tfox || 0;
+                .then(function(r) { return r.json(); })
+                .then(function(d) {
+                    if (d) {
+                        userData.score = d.score || 0;
+                        userData.tfox = d.tfox || 0;
+                        userData.refCount = d.refCount || 0;
+                        userData.referredBy = d.referredBy || "";
+                        userData.tasks = d.tasks || {};
+                    } else {
+                        if (startParam && startParam !== userId) {
+                            userData.referredBy = startParam;
+                            rewardReferrer(startParam);
+                        }
+                        saveData();
+                    }
+                    updateUI();
+                })
+                .catch(function() { updateUI(); });
+        }
+
