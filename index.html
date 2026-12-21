@@ -248,8 +248,50 @@ function getCurrentWeekKey(){
 var currentWeek=getCurrentWeekKey();
 var userData={name:"Player",score:0,tfox:0,totalTfoxEarned:0,usd:0,pph:0,cards:{},lastActive:Date.now(),refCount:0,weeklyRefs:0,weekKey:currentWeek,referredBy:"",tasks:{}};
 var energy=500,maxEnergy=500,saveTimer;
+var lastTapTime=0;
+var lastTapX=0, lastTapY=0, samePosCount=0;
+var tapBlockedUntil=0;
 
 document.getElementById("tapBtn").onclick=function(e){
+  var now=Date.now();
+
+  // ১. ব্লক করা থাকলে কাজ করবে না
+  if(now < tapBlockedUntil){
+    return;
+  }
+
+  // ২. ব্রাউজার স্ক্রিপ্ট বা ফেক ক্লিক ব্লক (isTrusted চেক)
+  if(e.isTrusted === false){
+    alert("🚫 Fake script clicks are not allowed!");
+    return;
+  }
+
+  // ৩. অমানবিক গতি চেক (৫৫ মিলিসেকেন্ডের কম সময়ে ট্যাপ করলে)
+  if(now - lastTapTime < 55){
+    tapBlockedUntil = now + 10000;
+    alert("⚠️ Auto-Clicker Detected! Tapping paused for 10 seconds.");
+    return;
+  }
+  lastTapTime = now;
+
+  // ৪. হুবহু একই পিক্সেলে (X, Y) বারবার ট্যাপ করলে (অটো-ক্লিকার অ্যাপের লক্ষণ)
+  var curX = Math.round(e.clientX || 0);
+  var curY = Math.round(e.clientY || 0);
+  if(curX === lastTapX && curY === lastTapY && curX !== 0){
+    samePosCount++;
+    if(samePosCount >= 7){
+      samePosCount = 0;
+      tapBlockedUntil = now + 15000;
+      alert("⚠️ Auto-Clicker Detected! Please tap naturally with your finger.");
+      return;
+    }
+  }else{
+    samePosCount = 0;
+  }
+  lastTapX = curX;
+  lastTapY = curY;
+
+  // স্বাভাবিক ট্যাপ হলে কয়েন যোগ হবে
   if(energy>0){
     userData.score+=1;energy-=1;saveData();updateUI();
     if(tg&&tg.HapticFeedback)tg.HapticFeedback.impactOccurred("light");
@@ -262,7 +304,6 @@ document.getElementById("tapBtn").onclick=function(e){
     setTimeout(function(){el.remove();},800);
   }
 };
-
 window.onload=function(){
   if(window.Telegram&&window.Telegram.WebApp){
     tg=window.Telegram.WebApp;tg.expand();
