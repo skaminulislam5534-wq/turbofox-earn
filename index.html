@@ -13,11 +13,8 @@ s3.src=p+"sad.adsgram"+".ai/js/sad.min.js";document.head.appendChild(s3);
 <style>
 body{margin:0;padding:15px;background:linear-gradient(180deg,#1a1a2e,#16213e);color:#fff;font-family:sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:space-between;height:95vh;user-select:none;-webkit-tap-highlight-color:transparent;box-sizing:border-box;overflow:hidden}
 .top-bar{width:100%;display:flex;justify-content:space-between;align-items:center;font-weight:bold}
-.balance-box{background:rgba(255,255,255,.1);padding:10px 25px;border-radius:18px;text-align:center;margin-top:8px}
-.coin-text{font-size:26px;font-weight:bold;color:#ffd700}
-.token-row{display:flex;justify-content:center;gap:15px;margin-top:4px;font-size:13px;font-weight:bold}
-.token-text{color:#00e676}
-.usd-text{color:#4caf50;background:rgba(76,175,80,.15);padding:2px 8px;border-radius:8px}
+.balance-box{background:rgba(255,255,255,.1);padding:12px 32px;border-radius:18px;text-align:center;margin-top:8px}
+.coin-text{font-size:28px;font-weight:bold;color:#ffd700}
 .tab-content{display:none;flex-direction:column;align-items:center;justify-content:center;width:100%;flex-grow:1;overflow-y:auto}
 .tab-content.active{display:flex}
 .tap-btn{width:185px;height:185px;border-radius:50%;background:radial-gradient(circle,#ff9800,#e65100);border:8px solid #ffb74d;box-shadow:0 0 35px rgba(255,152,0,.6);display:flex;align-items:center;justify-content:center;font-size:75px;cursor:pointer;transition:transform .08s;margin:12px 0}
@@ -53,12 +50,9 @@ body{margin:0;padding:15px;background:linear-gradient(180deg,#1a1a2e,#16213e);co
 <body>
 <div class="top-bar"><div id="username">🦊 TurboFox</div><div id="ton-connect"></div></div>
 
+<!-- উপরে শুধু কয়েন দেখাবে -->
 <div class="balance-box">
   <div class="coin-text">🪙 <span id="score">0</span></div>
-  <div class="token-row">
-    <span class="token-text">💎 <span id="tfoxBalance">0</span> TFOX</span>
-    <span class="usd-text">💵 $<span id="usdBalance">0.00</span> USD</span>
-  </div>
 </div>
 
 <!-- TAP TAB -->
@@ -102,14 +96,12 @@ body{margin:0;padding:15px;background:linear-gradient(180deg,#1a1a2e,#16213e);co
       <button class="sub-btn" id="subReferBtn" onclick="switchSubTab('referSection',this)">👥 Refer</button>
     </div>
 
-    <!-- TOP SECTION -->
     <div id="topSection">
       <h4 style="margin:0 0 4px 0;color:#ffd700">🏆 Weekly Top 3 Winners</h4>
       <p style="font-size:11px;color:#00e676;margin:0 0 6px 0">🥇🥈🥉 Top 3 Win! Every 20 Refs = <b>$1.00 USD</b></p>
       <div id="leaderboardList" class="lb-list"><p style="font-size:12px;color:#ccc">Loading...</p></div>
     </div>
 
-    <!-- REFER SECTION -->
     <div id="referSection" style="display:none">
       <h4 style="margin:0 0 6px 0;color:#00e676">👥 Invite & Earn USD</h4>
       <p style="font-size:12px;color:#ffd700;margin:0 0 10px 0">Every <b>20 Referrals = $1.00 USD</b> ($0.05 / friend)</p>
@@ -123,21 +115,20 @@ body{margin:0;padding:15px;background:linear-gradient(180deg,#1a1a2e,#16213e);co
   </div>
 </div>
 
-<!-- WALLET TAB -->
+<!-- WALLET TAB (এখানে USD এবং TFOX দুটিই দেখাবে) -->
 <div id="walletTab" class="tab-content">
   <div class="card">
     <h3 style="margin:0 0 8px 0">👛 Wallet & Earnings</h3>
     
-    <!-- REFERRAL USD WALLET (MIN $10.00) -->
     <div style="background:rgba(76,175,80,.15);border:1px solid rgba(76,175,80,.4);padding:10px;border-radius:12px;margin-bottom:8px">
       <div style="font-size:11px;color:#ccc">Referral USD Balance (20 Refs = $1.00)</div>
       <div style="font-size:20px;font-weight:bold;color:#4caf50;margin:2px 0">💵 $<span id="walletUsd">0.00</span> USD</div>
       <button class="btn btn-usd" style="margin-top:4px;padding:8px" onclick="withdrawUsd()">Withdraw USD (Min $10.00)</button>
     </div>
 
-    <!-- TFOX TOKEN WALLET -->
     <div style="background:rgba(0,0,0,.35);padding:10px;border-radius:12px">
-      <div style="font-size:11px;color:#ccc">Total Earned TFOX: <b style="color:#00e676"><span id="totalEarnedTfox">0</span> TFOX</b></div>
+      <div style="font-size:12px;color:#ccc">Available TFOX Balance: <b style="color:#00e676;font-size:15px">💎 <span id="tfoxBalance">0</span> TFOX</b></div>
+      <div style="font-size:11px;color:#aaa;margin-top:2px">Total Earned TFOX: <b style="color:#ffd700"><span id="totalEarnedTfox">0</span> TFOX</b></div>
       <p style="font-size:11px;color:#aaa;margin:4px 0">Rate: 100 Coins = 1 TFOX</p>
       <button class="btn" style="margin-top:4px;padding:8px" onclick="convertCoins()">Convert All Coins to TFOX</button>
       <button class="btn btn-green" style="margin-top:6px;padding:8px" onclick="withdrawTokens()">Register TFOX Airdrop (Min 10)</button>
@@ -162,7 +153,372 @@ body{margin:0;padding:15px;background:linear-gradient(180deg,#1a1a2e,#16213e);co
   <button class="nav-btn" onclick="switchTab('walletTab',this)">👛 Wallet</button>
   <button class="nav-btn" onclick="switchTab('airdropTab',this)">🪂 Airdrop</button>
 </div>
+<script>
+var BOT_TOKEN="9021661743:AAHZD5cWPsxRLLrBR7GMX82IJ50GTX1_BsI";
+var CHANNEL_ID="@TurboFoxEarn";
+var DAILY_CODE="2026";
+var REF_USD_REWARD=0.05;
+var MIN_USD_WITHDRAW=10.00;
+var DB_URL=p+"turbofox-earn-default-rtdb"+".firebaseio.com";
+var MANIFEST_URL=p+"skaminulislam5534-wq"+".github.io/turbofox-earn/tonconnect-manifest.json";
 
-<script src="app.js"></script>
+var tg=null,userId="guest_user",firstName="Player",startParam="",tonConnectUI=null,AdController=null;
+var isAdShowing=false;
+var lastTabAdTime=0;
+var joinStep=0;
+
+function getCurrentWeekKey(){
+  var now=new Date();
+  var day=now.getDay();
+  var diff=now.getDate()-day+(day===0?-6:1);
+  var monday=new Date(now.setDate(diff));
+  return monday.getFullYear()+"-"+(monday.getMonth()+1)+"-"+monday.getDate();
+}
+
+var currentWeek=getCurrentWeekKey();
+var userData={name:"Player",score:0,tfox:0,totalTfoxEarned:0,usd:0,refCount:0,weeklyRefs:0,weekKey:currentWeek,referredBy:"",tasks:{}};
+var energy=500,maxEnergy=500,saveTimer;
+
+document.getElementById("tapBtn").onclick=function(e){
+  if(energy>0){
+    userData.score+=1;energy-=1;saveData();updateUI();
+    if(tg&&tg.HapticFeedback)tg.HapticFeedback.impactOccurred("light");
+    var el=document.createElement("div");
+    el.className="float-num";el.innerText="+1";
+    var x=e.clientX||(window.innerWidth/2);
+    var y=e.clientY||(window.innerHeight/2);
+    el.style.left=(x-15)+"px";el.style.top=(y-25)+"px";
+    document.body.appendChild(el);
+    setTimeout(function(){el.remove();},800);
+  }
+};
+
+window.onload=function(){
+  if(window.Telegram&&window.Telegram.WebApp){
+    tg=window.Telegram.WebApp;tg.expand();
+    if(tg.initDataUnsafe&&tg.initDataUnsafe.user){
+      userId=tg.initDataUnsafe.user.id.toString();
+      firstName=tg.initDataUnsafe.user.first_name||"Player";
+      userData.name=firstName;document.getElementById("username").innerText="🦊 "+firstName;
+    }
+    if(tg.initDataUnsafe&&tg.initDataUnsafe.start_param)startParam=tg.initDataUnsafe.start_param;
+  }
+  if(typeof TON_CONNECT_UI!=="undefined"){
+    tonConnectUI=new TON_CONNECT_UI.TonConnectUI({manifestUrl:MANIFEST_URL,buttonRootId:"ton-connect"});
+  }
+  if(window.Adsgram){AdController=window.Adsgram.init({blockId:"66685"});}
+  loadUserData();
+};
+
+function showSingleAd(onReward, onFinish){
+  if(isAdShowing) return;
+  if(!AdController && window.Adsgram){
+    AdController=window.Adsgram.init({blockId:"66685"});
+  }
+  if(!AdController){
+    if(onFinish) onFinish(false);
+    return;
+  }
+  isAdShowing=true;
+  AdController.show().then(function(result){
+    isAdShowing=false;
+    if(result && result.done && onReward) onReward();
+    if(onFinish) onFinish(true);
+  }).catch(function(err){
+    isAdShowing=false;
+    if(onFinish) onFinish(false);
+  });
+}
+
+function refillEnergyAd(){
+  if(energy>=maxEnergy){alert("⚡ Your energy is already full!");return;}
+  if(isAdShowing) return;
+  var btn=document.getElementById("refillBtn");
+  btn.innerText="Loading Ad...";btn.disabled=true;
+  showSingleAd(function(){
+    energy=maxEnergy;updateUI();alert("⚡ Energy Refilled to 500/500!");
+  }, function(success){
+    btn.innerText="⚡ Full Energy (Watch Ad)";btn.disabled=false;
+    if(!success) alert("Ad not available right now or skipped.");
+  });
+}
+
+function watchRewardAd(){
+  if(isAdShowing) return;
+  var btn=document.getElementById("watchAdBtn");
+  btn.innerText="Loading...";btn.disabled=true;
+  showSingleAd(function(){
+    userData.score+=300;saveData();updateUI();alert("🎉 Reward Received! +300 Coins added!");
+  }, function(success){
+    btn.innerText="Watch";btn.disabled=false;
+    if(!success) alert("Ad not available right now or skipped.");
+  });
+}
+
+function claimDailyCheckin(){
+  var today=new Date().toDateString();
+  if(userData.tasks["daily_checkin"]===today){
+    alert("You have already claimed today's bonus! Come back tomorrow.");
+    return;
+  }
+  userData.tasks["daily_checkin"]=today;
+  userData.score+=200;
+  saveData();updateUI();
+  alert("✅ Daily Check-in Claimed! +200 Coins added!");
+}
+
+function claimSecretCode(){
+  var taskKey="secret_"+DAILY_CODE;
+  if(userData.tasks[taskKey]){alert("You already claimed today's secret code!");return;}
+  var val=document.getElementById("secretInput").value.trim();
+  if(val===DAILY_CODE){
+    userData.tasks[taskKey]=true;userData.score+=2000;saveData();updateUI();
+    alert("🎉 Secret Code Matched! +2,000 Coins added!");
+  }else{
+    alert("❌ Wrong Code! Check @TurboFoxEarn channel for today's code.");
+  }
+}
+
+function verifyChannelJoin(){
+  if(userData.tasks["task1"])return;
+  var btn=document.getElementById("task1Btn");
+  if(joinStep===0){
+    if(tg)tg.openTelegramLink(p+"t"+".me/TurboFoxEarn");
+    joinStep=1;btn.innerText="Check";
+    return;
+  }
+  if(userId==="guest_user"){alert("Please open the game inside Telegram!");return;}
+  btn.innerText="Checking...";btn.disabled=true;
+  fetch(p+"api.telegram"+".org/bot"+BOT_TOKEN+"/getChatMember?chat_id="+CHANNEL_ID+"&user_id="+userId)
+  .then(function(r){return r.json();})
+  .then(function(data){
+    if(data.ok&&data.result&&["member","administrator","creator"].indexOf(data.result.status)!==-1){
+      userData.tasks["task1"]=true;userData.score+=500;saveData();updateUI();
+      alert("✅ Verified! +500 Coins added!");
+    }else{
+      btn.innerText="Check";btn.disabled=false;joinStep=0;
+      alert("❌ You haven't joined @TurboFoxEarn yet! Please join first and try again.");
+    }
+  }).catch(function(){btn.innerText="Check";btn.disabled=false;alert("Network error, please try again.");});
+}
+
+function loadUserData(){
+  fetch(DB_URL+"/users/"+userId+".json").then(function(r){return r.json();}).then(function(d){
+    if(d){
+      userData.score=d.score||0;
+      userData.tfox=d.tfox||0;
+      userData.totalTfoxEarned=d.totalTfoxEarned||(d.tfox||0);
+      userData.usd=d.usd||0;
+      userData.refCount=d.refCount||0;
+      userData.referredBy=d.referredBy||"";
+      userData.tasks=d.tasks||{};
+      if(d.weekKey===currentWeek){
+        userData.weeklyRefs=d.weeklyRefs||0;
+        userData.weekKey=currentWeek;
+      }else{
+        userData.weeklyRefs=0;
+        userData.weekKey=currentWeek;
+        saveData();
+      }
+    }else{
+      if(startParam&&startParam!==userId){
+        userData.referredBy=startParam;
+        rewardReferrer(startParam);
+      }
+      saveData();
+    }
+    updateUI();
+  }).catch(function(){updateUI();});
+}
+
+function rewardReferrer(refId){
+  fetch(DB_URL+"/users/"+refId+".json").then(function(r){return r.json();}).then(function(d){
+    if(d){
+      var currentUsd=parseFloat(d.usd||0);
+      var newUsd=parseFloat((currentUsd+REF_USD_REWARD).toFixed(2));
+      var wRefs=(d.weekKey===currentWeek)?((d.weeklyRefs||0)+1):1;
+      fetch(DB_URL+"/users/"+refId+".json",{
+        method:"PATCH",
+        body:JSON.stringify({
+          usd:newUsd,
+          refCount:(d.refCount||0)+1,
+          weeklyRefs:wRefs,
+          weekKey:currentWeek
+        })
+      });
+    }
+  });
+}
+
+function saveData(){
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(function(){
+    fetch(DB_URL+"/users/"+userId+".json",{method:"PUT",body:JSON.stringify(userData)});
+  },600);
+}
+
+function copyRefLink(){
+  var link=p+"t"+".me/TurboFoxTap_bot/earn?startapp="+userId;
+  if(navigator.clipboard)navigator.clipboard.writeText(link);
+  alert("Invite Link Copied!\n"+link);
+}
+
+function convertCoins(){
+  if(userData.score<100){alert("Minimum 100 Coins required!");return;}
+  var earned=Math.floor(userData.score/100);
+  userData.score%=100;
+  userData.tfox+=earned;
+  userData.totalTfoxEarned=(userData.totalTfoxEarned||0)+earned;
+  saveData();updateUI();
+  alert("You received "+earned+" TFOX!");
+}
+
+function withdrawUsd(){
+  var usdVal=parseFloat(userData.usd||0);
+  if(usdVal<MIN_USD_WITHDRAW){
+    alert("Minimum $10.00 USD (200 Referrals) required to withdraw! Your balance: $"+usdVal.toFixed(2));
+    return;
+  }
+  if(!tonConnectUI||!tonConnectUI.connected){
+    alert("Please connect your TON Wallet at the top first to receive USDT/USD payout!");
+    return;
+  }
+  fetch(DB_URL+"/usd_withdrawals/"+userId+"_"+Date.now()+".json",{
+    method:"PUT",
+    body:JSON.stringify({
+      userId:userId,
+      name:firstName,
+      amountUsd:usdVal.toFixed(2),
+      refCount:userData.refCount,
+      wallet:tonConnectUI.account.address,
+      status:"pending",
+      time:new Date().toLocaleString()
+    })
+  });
+  userData.usd=0;
+  saveData();updateUI();
+  alert("🎉 Withdrawal Request Submitted!\n\n$"+usdVal.toFixed(2)+" USD will be sent to your connected wallet soon.");
+}
+
+function withdrawTokens(){
+  if(!tonConnectUI||!tonConnectUI.connected){alert("Connect TON Wallet first!");return;}
+  if(userData.tfox<10){alert("Minimum 10 TFOX required for Airdrop eligibility!");return;}
+  fetch(DB_URL+"/airdrop_wallets/"+userId+".json",{
+    method:"PUT",
+    body:JSON.stringify({
+      userId:userId,
+      name:firstName,
+      tfox:userData.tfox,
+      refCount:userData.refCount,
+      wallet:tonConnectUI.account.address,
+      time:new Date().toLocaleString()
+    })
+  });
+  alert("🎉 Airdrop Wallet Registered!\n\nYour "+userData.tfox+" TFOX is locked for the upcoming Airdrop distribution!");
+}
+
+function switchSubTab(sectionId, btn){
+  document.getElementById("topSection").style.display="none";
+  document.getElementById("referSection").style.display="none";
+  document.getElementById("subTopBtn").classList.remove("active");
+  document.getElementById("subReferBtn").classList.remove("active");
+  
+  document.getElementById(sectionId).style.display="block";
+  btn.classList.add("active");
+  if(sectionId==="topSection") loadLeaderboard();
+}
+
+function switchTab(id,btn){
+  var currentTab=document.querySelector(".tab-content.active");
+  if(currentTab && currentTab.id===id) return;
+
+  document.querySelectorAll(".tab-content").forEach(function(e){e.classList.remove("active");});
+  document.querySelectorAll(".nav-btn").forEach(function(e){e.classList.remove("active");});
+  document.getElementById(id).classList.add("active");
+  btn.classList.add("active");
+  if(id==="leaderboardTab"){
+    switchSubTab("topSection", document.getElementById("subTopBtn"));
+  }
+
+  var now=Date.now();
+  if(now - lastTabAdTime > 7000){
+    lastTabAdTime=now;
+    showSingleAd(null, null);
+  }
+}
+
+function loadLeaderboard(){
+  var list=document.getElementById("leaderboardList");
+  list.innerText="Loading...";
+  fetch(DB_URL+"/users.json").then(function(r){return r.json();}).then(function(d){
+    list.innerHTML="";
+    if(!d){list.innerText="No players yet!";return;}
+    var arr=[];
+    for(var k in d){
+      if(d[k]&&d[k].name){
+        var wRefs=(d[k].weekKey===currentWeek)?(d[k].weeklyRefs||0):0;
+        var wUsd=(wRefs*REF_USD_REWARD).toFixed(2);
+        arr.push({name:d[k].name,refs:wRefs,usd:wUsd});
+      }
+    }
+    arr.sort(function(a,b){return b.refs-a.refs;});
+    var top10=arr.slice(0,10);
+    if(top10.length===0){list.innerText="No referrals this week yet!";return;}
+    top10.forEach(function(u,i){
+      var medal=i===0?"🥇":(i===1?"🥈":(i===2?"🥉":"#"+(i+1)));
+      var row=document.createElement("div");
+      row.className=i<3?"lb-item lb-top3":"lb-item";
+      var left=document.createElement("span");
+      left.innerText=medal+" "+u.name+(i<3?" (Winner)":"");
+      var right=document.createElement("span");
+      right.style.color="#4caf50";
+      right.style.fontWeight="bold";
+      right.innerText=u.refs+" Refs • $"+u.usd;
+      row.appendChild(left);
+      row.appendChild(right);
+      list.appendChild(row);
+    });
+  }).catch(function(){list.innerText="Failed to load";});
+}
+
+function updateUI(){
+  var usdVal=parseFloat(userData.usd||0).toFixed(2);
+
+  document.getElementById("score").innerText=userData.score;
+  document.getElementById("tfoxBalance").innerText=userData.tfox;
+  document.getElementById("totalEarnedTfox").innerText=userData.totalTfoxEarned||userData.tfox;
+  document.getElementById("walletUsd").innerText=usdVal;
+  
+  document.getElementById("refCount").innerText=userData.refCount||0;
+  document.getElementById("weeklyRefCount").innerText=userData.weeklyRefs||0;
+  document.getElementById("refUsdEarned").innerText="$"+usdVal;
+  
+  document.getElementById("energy").innerText=energy;
+  document.getElementById("energyFill").style.width=(energy/maxEnergy*100)+"%";
+
+  if(userData.tasks["task1"]){
+    var b1=document.getElementById("task1Btn");b1.innerText="Done";b1.disabled=true;
+  }
+  var today=new Date().toDateString();
+  var b2=document.getElementById("task2Btn");
+  if(userData.tasks["daily_checkin"]===today){
+    b2.innerText="Done";b2.disabled=true;
+  }else{
+    b2.innerText="Claim";b2.disabled=false;
+  }
+  if(userData.tasks["secret_"+DAILY_CODE]){
+    var sb=document.getElementById("secretBtn");sb.innerText="Done";sb.disabled=true;
+  }
+}
+
+setInterval(function(){
+  if(energy<maxEnergy){
+    energy+=1;
+    document.getElementById("energy").innerText=energy;
+    document.getElementById("energyFill").style.width=(energy/maxEnergy*100)+"%";
+  }
+},1500);
+</script>
 </body>
 </html>
+
