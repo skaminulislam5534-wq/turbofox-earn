@@ -15,12 +15,15 @@ body{margin:0;padding:15px;background:linear-gradient(180deg,#1a1a2e,#16213e);co
 .top-bar{width:100%;display:flex;justify-content:space-between;align-items:center;font-weight:bold}
 .balance-box{background:rgba(255,255,255,.1);padding:10px 25px;border-radius:18px;text-align:center;margin-top:8px}
 .coin-text{font-size:26px;font-weight:bold;color:#ffd700}
-.token-text{font-size:14px;color:#00e676;margin-top:3px;font-weight:bold}
-.tab-content{display:none;flex-direction:column;align-items:center;justify-content:center;width:100%;flex-grow:1}
+.token-row{display:flex;justify-content:center;gap:15px;margin-top:4px;font-size:13px;font-weight:bold}
+.token-text{color:#00e676}
+.usd-text{color:#4caf50;background:rgba(76,175,80,.15);padding:2px 8px;border-radius:8px}
+.tab-content{display:none;flex-direction:column;align-items:center;justify-content:center;width:100%;flex-grow:1;overflow-y:auto}
 .tab-content.active{display:flex}
 .tap-btn{width:185px;height:185px;border-radius:50%;background:radial-gradient(circle,#ff9800,#e65100);border:8px solid #ffb74d;box-shadow:0 0 35px rgba(255,152,0,.6);display:flex;align-items:center;justify-content:center;font-size:75px;cursor:pointer;transition:transform .08s;margin:12px 0}
-  .lb-list{max-height:210px;overflow-y:auto;margin-top:8px}
-.lb-item{display:flex;justify-content:space-between;align-items:center;background:rgba(0,0,0,.3);padding:8px 12px;border-radius:10px;margin-top:6px;font-size:13px}
+.lb-list{max-height:175px;overflow-y:auto;margin-top:6px}
+.lb-item{display:flex;justify-content:space-between;align-items:center;background:rgba(0,0,0,.35);padding:8px 10px;border-radius:10px;margin-top:6px;font-size:12px}
+.lb-top3{border:1px solid rgba(255,215,0,.4);background:rgba(255,215,0,.08)}
 .tap-btn:active{transform:scale(.92)}
 .float-num{position:fixed;color:#ffd700;font-size:26px;font-weight:bold;pointer-events:none;text-shadow:0 2px 6px rgba(0,0,0,.7);animation:floatUp .8s ease-out forwards;z-index:999}
 @keyframes floatUp{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-85px) scale(1.2)}}
@@ -29,268 +32,137 @@ body{margin:0;padding:15px;background:linear-gradient(180deg,#1a1a2e,#16213e);co
 .progress-fill{background:#00e676;height:100%;width:100%;transition:width .2s}
 .btn-refill{background:linear-gradient(90deg,#00c6ff,#0072ff);color:#fff;border:none;padding:8px 16px;border-radius:20px;font-size:13px;font-weight:bold;margin-top:12px;cursor:pointer;box-shadow:0 4px 12px rgba(0,114,255,.4)}
 .btn-refill:disabled{opacity:.6}
-.card{background:rgba(255,255,255,.08);padding:16px;border-radius:16px;width:92%;max-width:340px;text-align:center;box-sizing:border-box}
+.card{background:rgba(255,255,255,.08);padding:14px;border-radius:16px;width:92%;max-width:340px;text-align:center;box-sizing:border-box}
 .task-item{display:flex;justify-content:space-between;align-items:center;background:rgba(0,0,0,.25);padding:10px 12px;border-radius:12px;margin-top:8px;text-align:left}
 .code-box{display:flex;gap:6px;margin-top:10px;background:rgba(0,0,0,.25);padding:8px;border-radius:12px}
 .code-input{flex:1;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:8px;padding:7px 10px;color:#fff;font-size:13px;outline:none}
 .btn-small{background:#ff9800;color:#000;border:none;padding:7px 14px;border-radius:8px;font-weight:bold;cursor:pointer}
 .btn-small:disabled{background:#4caf50;color:#fff}
-.btn{background:#ff9800;color:#000;border:none;padding:11px 18px;border-radius:12px;font-size:15px;font-weight:bold;width:100%;margin-top:10px;cursor:pointer}
+.btn{background:#ff9800;color:#000;border:none;padding:10px 16px;border-radius:12px;font-size:14px;font-weight:bold;width:100%;margin-top:8px;cursor:pointer}
 .btn-green{background:#00e676}
+.btn-usd{background:#4caf50;color:#fff}
 .btn-ad{background:#0088cc;color:#fff}
-.nav-bar{display:flex;width:100%;max-width:360px;background:rgba(0,0,0,.45);border-radius:15px;padding:5px;gap:5px}
-.nav-btn{flex:1;padding:9px 4px;border:none;border-radius:10px;background:transparent;color:#fff;font-weight:bold;font-size:13px;cursor:pointer}
+.sub-nav{display:flex;background:rgba(0,0,0,.35);border-radius:10px;padding:4px;gap:5px;margin-bottom:10px}
+.sub-btn{flex:1;padding:8px;border:none;border-radius:8px;background:transparent;color:#ccc;font-weight:bold;font-size:13px;cursor:pointer}
+.sub-btn.active{background:#ff9800;color:#000}
+.nav-bar{display:flex;width:100%;max-width:360px;background:rgba(0,0,0,.45);border-radius:15px;padding:5px;gap:4px}
+.nav-btn{flex:1;padding:9px 2px;border:none;border-radius:10px;background:transparent;color:#fff;font-weight:bold;font-size:11px;cursor:pointer}
 .nav-btn.active{background:#ff9800;color:#000}
 </style>
 </head>
 <body>
 <div class="top-bar"><div id="username">🦊 TurboFox</div><div id="ton-connect"></div></div>
+
 <div class="balance-box">
-<div class="coin-text">🪙 <span id="score">0</span></div>
-<div class="token-text">💎 <span id="tfoxBalance">0</span> TFOX</div>
+  <div class="coin-text">🪙 <span id="score">0</span></div>
+  <div class="token-row">
+    <span class="token-text">💎 <span id="tfoxBalance">0</span> TFOX</span>
+    <span class="usd-text">💵 $<span id="usdBalance">0.00</span> USD</span>
+  </div>
 </div>
+
+<!-- TAP TAB -->
 <div id="tapTab" class="tab-content active">
-<div class="tap-btn" id="tapBtn">🦊</div>
-<div class="energy-bar">
-<div>⚡ Energy: <span id="energy">500</span> / 500</div>
-<div class="progress"><div class="progress-fill" id="energyFill"></div></div>
-<button class="btn-refill" id="refillBtn" onclick="refillEnergyAd()">⚡ Full Energy (Watch Ad)</button>
+  <div class="tap-btn" id="tapBtn">🦊</div>
+  <div class="energy-bar">
+    <div>⚡ Energy: <span id="energy">500</span> / 500</div>
+    <div class="progress"><div class="progress-fill" id="energyFill"></div></div>
+    <button class="btn-refill" id="refillBtn" onclick="refillEnergyAd()">⚡ Full Energy (Watch Ad)</button>
+  </div>
 </div>
-</div>
+
+<!-- TASKS TAB -->
 <div id="tasksTab" class="tab-content">
-<div class="card">
-<h3 style="margin:0 0 8px 0">📋 Complete Tasks</h3>
-<div class="task-item">
-<div><b>🎥 Watch Video Ad</b><br><small style="color:#00e676">+300 Coins (Unlimited)</small></div>
-<button class="btn-small btn-ad" id="watchAdBtn" onclick="watchRewardAd()">Watch</button>
+  <div class="card">
+    <h3 style="margin:0 0 8px 0">📋 Complete Tasks</h3>
+    <div class="task-item">
+      <div><b>🎥 Watch Video Ad</b><br><small style="color:#00e676">+300 Coins (Unlimited)</small></div>
+      <button class="btn-small btn-ad" id="watchAdBtn" onclick="watchRewardAd()">Watch</button>
+    </div>
+    <div class="task-item">
+      <div><b>Join Telegram Channel</b><br><small style="color:#ffd700">+500 Coins</small></div>
+      <button class="btn-small" id="task1Btn" onclick="verifyChannelJoin()">Join</button>
+    </div>
+    <div class="task-item">
+      <div><b>Daily Check-in Bonus</b><br><small style="color:#ffd700">+200 Coins (Every Day)</small></div>
+      <button class="btn-small" id="task2Btn" onclick="claimDailyCheckin()">Claim</button>
+    </div>
+    <div class="code-box">
+      <input type="text" id="secretInput" class="code-input" placeholder="Daily Secret Code (+2000)">
+      <button class="btn-small" id="secretBtn" onclick="claimSecretCode()">Claim</button>
+    </div>
+  </div>
 </div>
-<div class="task-item">
-<div><b>Join Telegram Channel</b><br><small style="color:#ffd700">+500 Coins</small></div>
-<button class="btn-small" id="task1Btn" onclick="verifyChannelJoin()">Join</button>
+
+<!-- LEADERBOARD TAB -->
+<div id="leaderboardTab" class="tab-content">
+  <div class="card">
+    <div class="sub-nav">
+      <button class="sub-btn active" id="subTopBtn" onclick="switchSubTab('topSection',this)">🏆 Top</button>
+      <button class="sub-btn" id="subReferBtn" onclick="switchSubTab('referSection',this)">👥 Refer</button>
+    </div>
+
+    <!-- TOP SECTION -->
+    <div id="topSection">
+      <h4 style="margin:0 0 4px 0;color:#ffd700">🏆 Weekly Top 3 Winners</h4>
+      <p style="font-size:11px;color:#00e676;margin:0 0 6px 0">🥇🥈🥉 Top 3 Win! Every 20 Refs = <b>$1.00 USD</b></p>
+      <div id="leaderboardList" class="lb-list"><p style="font-size:12px;color:#ccc">Loading...</p></div>
+    </div>
+
+    <!-- REFER SECTION -->
+    <div id="referSection" style="display:none">
+      <h4 style="margin:0 0 6px 0;color:#00e676">👥 Invite & Earn USD</h4>
+      <p style="font-size:12px;color:#ffd700;margin:0 0 10px 0">Every <b>20 Referrals = $1.00 USD</b> ($0.05 / friend)</p>
+      <div style="display:flex;justify-content:space-around;background:rgba(0,0,0,.35);padding:10px;border-radius:10px;font-size:12px;margin-bottom:8px">
+        <div>Total Refs<br><b id="refCount" style="color:#00e676;font-size:15px">0</b></div>
+        <div>Weekly Refs<br><b id="weeklyRefCount" style="color:#ffd700;font-size:15px">0</b></div>
+        <div>USD Earned<br><b id="refUsdEarned" style="color:#4caf50;font-size:15px">$0.00</b></div>
+      </div>
+      <button class="btn" onclick="copyRefLink()">📋 Copy Invite Link</button>
+    </div>
+  </div>
 </div>
-<div class="task-item">
-<div><b>Daily Check-in Bonus</b><br><small style="color:#ffd700">+200 Coins</small></div>
-<button class="btn-small" id="task2Btn" onclick="doTask('task2',200,'')">Claim</button>
-</div>
-<div class="code-box">
-<input type="text" id="secretInput" class="code-input" placeholder="Daily Secret Code (+2000)">
-<button class="btn-small" id="secretBtn" onclick="claimSecretCode()">Claim</button>
-</div>
-</div>
-</div>
-<div id="friendsTab" class="tab-content">
-<div class="card">
-<h3 style="margin:0 0 8px 0">👥 Invite Friends</h3>
-<div style="background:linear-gradient(90deg,#ff9800,#ff5722);color:#000;padding:8px;border-radius:10px;font-size:12px;font-weight:bold;margin-bottom:10px">🏆 Weekly Contest: Top Referrers Win Bonus $TFOX!</div>
-<p style="font-size:13px;color:#ccc;margin:0 0 12px 0">Get <b>+1000 Coins</b> for every friend!</p>
-<div style="background:rgba(0,0,0,.3);padding:10px;border-radius:10px;font-size:13px">Total Referrals: <b id="refCount" style="color:#00e676">0</b></div>
-<button class="btn" onclick="copyRefLink()">📋 Copy Invite Link</button>
-</div>
-</div>
+
+<!-- WALLET TAB -->
 <div id="walletTab" class="tab-content">
-<div class="card">
-<h3 style="margin:0 0 8px 0">💎 TFOX Wallet</h3>
-<p style="font-size:12px;color:#ccc;margin:0">Rate: 100 Coins = 1 TFOX</p>
-<button class="btn" onclick="convertCoins()">Convert All Coins to TFOX</button>
-<hr style="border-color:rgba(255,255,255,.1);margin:12px 0">
-<p style="font-size:12px;color:#ccc;margin:0">Min Withdraw: 10 TFOX</p>
-<button class="btn btn-green" onclick="withdrawTokens()">Withdraw TFOX</button>
+  <div class="card">
+    <h3 style="margin:0 0 8px 0">👛 Wallet & Earnings</h3>
+    
+    <!-- REFERRAL USD WALLET (MIN $10.00) -->
+    <div style="background:rgba(76,175,80,.15);border:1px solid rgba(76,175,80,.4);padding:10px;border-radius:12px;margin-bottom:8px">
+      <div style="font-size:11px;color:#ccc">Referral USD Balance (20 Refs = $1.00)</div>
+      <div style="font-size:20px;font-weight:bold;color:#4caf50;margin:2px 0">💵 $<span id="walletUsd">0.00</span> USD</div>
+      <button class="btn btn-usd" style="margin-top:4px;padding:8px" onclick="withdrawUsd()">Withdraw USD (Min $10.00)</button>
+    </div>
+
+    <!-- TFOX TOKEN WALLET -->
+    <div style="background:rgba(0,0,0,.35);padding:10px;border-radius:12px">
+      <div style="font-size:11px;color:#ccc">Total Earned TFOX: <b style="color:#00e676"><span id="totalEarnedTfox">0</span> TFOX</b></div>
+      <p style="font-size:11px;color:#aaa;margin:4px 0">Rate: 100 Coins = 1 TFOX</p>
+      <button class="btn" style="margin-top:4px;padding:8px" onclick="convertCoins()">Convert All Coins to TFOX</button>
+      <button class="btn btn-green" style="margin-top:6px;padding:8px" onclick="withdrawTokens()">Register TFOX Airdrop (Min 10)</button>
+    </div>
+  </div>
 </div>
+
+<!-- AIRDROP TAB -->
+<div id="airdropTab" class="tab-content">
+  <div class="card" style="padding:30px 16px">
+    <div style="font-size:55px;margin-bottom:10px">🪂</div>
+    <h2 style="margin:0 0 8px 0;color:#ff9800">Airdrop Coming Soon</h2>
+    <p style="font-size:13px;color:#ccc;margin:0">Keep tapping, completing tasks, and inviting friends to maximize your $TFOX & USD rewards!</p>
+  </div>
 </div>
-<div id="topTab" class="tab-content">
-<div class="card">
-<h3 style="margin:0 0 6px 0">🏆 Top Referrers</h3>
-<p style="font-size:11px;color:#ffd700;margin:0 0 8px 0">Weekly Top 10 Win Bonus $TFOX!</p>
-<div id="leaderboardList" class="lb-list"><p style="font-size:12px;color:#ccc">Loading...</p></div>
-</div>
-</div>
+
+<!-- BOTTOM NAVIGATION BAR -->
 <div class="nav-bar">
-<button class="nav-btn active" onclick="switchTab('tapTab',this)">🔥 Tap</button>
-<button class="nav-btn" onclick="switchTab('tasksTab',this)">📋 Tasks</button>
-<button class="nav-btn" onclick="switchTab('friendsTab',this)">👥 Friends</button>
-<button class="nav-btn" onclick="switchTab('topTab',this)">🏆 Top</button>
-<button class="nav-btn" onclick="switchTab('walletTab',this)">👛 Wallet</button>
+  <button class="nav-btn active" onclick="switchTab('tapTab',this)">🔥 Tap</button>
+  <button class="nav-btn" onclick="switchTab('tasksTab',this)">📋 Tasks</button>
+  <button class="nav-btn" onclick="switchTab('leaderboardTab',this)">🏆 Leaderboard</button>
+  <button class="nav-btn" onclick="switchTab('walletTab',this)">👛 Wallet</button>
+  <button class="nav-btn" onclick="switchTab('airdropTab',this)">🪂 Airdrop</button>
 </div>
-<script>
-var BOT_TOKEN="9021661743:AAHZD5cWPsxRLLrBR7GMX82IJ50GTX1_BsI";
-var CHANNEL_ID="@TurboFoxEarn";
-var DAILY_CODE="2026";
-var DB_URL=p+"turbofox-earn-default-rtdb"+".firebaseio.com";
-var MANIFEST_URL=p+"skaminulislam5534-wq"+".github.io/turbofox-earn/tonconnect-manifest.json";
-var tg=null,userId="guest_user",firstName="Player",startParam="",tonConnectUI=null,AdController=null;
-var firstClickAdShown=false,joinStep=0;
-var userData={name:"Player",score:0,tfox:0,refCount:0,referredBy:"",tasks:{}};
-var energy=500,maxEnergy=500,saveTimer;
-document.getElementById("tapBtn").onclick=function(e){
-if(energy>0){
-userData.score+=1;energy-=1;saveData();updateUI();
-if(tg&&tg.HapticFeedback)tg.HapticFeedback.impactOccurred("light");
-var el=document.createElement("div");
-el.className="float-num";el.innerText="+1";
-var x=e.clientX||(window.innerWidth/2);
-var y=e.clientY||(window.innerHeight/2);
-el.style.left=(x-15)+"px";el.style.top=(y-25)+"px";
-document.body.appendChild(el);
-setTimeout(function(){el.remove();},800);
-}
-};
-window.onload=function(){
-if(window.Telegram&&window.Telegram.WebApp){
-tg=window.Telegram.WebApp;tg.expand();
-if(tg.initDataUnsafe&&tg.initDataUnsafe.user){
-userId=tg.initDataUnsafe.user.id.toString();
-firstName=tg.initDataUnsafe.user.first_name||"Player";
-userData.name=firstName;document.getElementById("username").innerText="🦊 "+firstName;
-}
-if(tg.initDataUnsafe&&tg.initDataUnsafe.start_param)startParam=tg.initDataUnsafe.start_param;
-}
-if(typeof TON_CONNECT_UI!=="undefined"){
-tonConnectUI=new TON_CONNECT_UI.TonConnectUI({manifestUrl:MANIFEST_URL,buttonRootId:"ton-connect"});
-}
-if(window.Adsgram){AdController=window.Adsgram.init({blockId:"66685"});}
-loadUserData();
-};
-document.addEventListener("click",function(e){
-if(!firstClickAdShown){
-if(!AdController&&window.Adsgram){AdController=window.Adsgram.init({blockId:"66685"});}
-if(AdController){
-firstClickAdShown=true;
-AdController.show().then(function(result){
-if(result.done){userData.score+=100;saveData();updateUI();}
-}).catch(function(err){});
-}
-}
-});
-function refillEnergyAd(){
-firstClickAdShown=true;
-if(energy>=maxEnergy){alert("⚡ Your energy is already full!");return;}
-if(!AdController){
-if(window.Adsgram){AdController=window.Adsgram.init({blockId:"66685"});}
-else{alert("Ad SDK is loading, please try again.");return;}
-}
-var btn=document.getElementById("refillBtn");
-btn.innerText="Loading Ad...";btn.disabled=true;
-AdController.show().then(function(result){
-btn.innerText="⚡ Full Energy (Watch Ad)";btn.disabled=false;
-if(result.done){energy=maxEnergy;updateUI();alert("⚡ Energy Refilled to 500/500!");}
-}).catch(function(err){
-btn.innerText="⚡ Full Energy (Watch Ad)";btn.disabled=false;
-alert("Ad not available right now or skipped.");
-});
-}
-function watchRewardAd(){
-firstClickAdShown=true;
-if(!AdController){
-if(window.Adsgram){AdController=window.Adsgram.init({blockId:"66685"});}
-else{alert("Ad SDK is loading, please try again.");return;}
-}
-var btn=document.getElementById("watchAdBtn");
-btn.innerText="Loading...";btn.disabled=true;
-AdController.show().then(function(result){
-btn.innerText="Watch";btn.disabled=false;
-if(result.done){userData.score+=300;saveData();updateUI();alert("🎉 Reward Received! +300 Coins added!");}
-}).catch(function(err){btn.innerText="Watch";btn.disabled=false;alert("Ad not available right now or skipped.");});
-}
-function claimSecretCode(){
-var taskKey="secret_"+DAILY_CODE;
-if(userData.tasks[taskKey]){alert("You already claimed today's secret code!");return;}
-var val=document.getElementById("secretInput").value.trim();
-if(val===DAILY_CODE){
-userData.tasks[taskKey]=true;userData.score+=2000;saveData();updateUI();
-alert("🎉 Secret Code Matched! +2,000 Coins added!");
-}else{
-alert("❌ Wrong Code! Check @TurboFoxEarn channel for today's code.");
-}
-}
-function verifyChannelJoin(){
-if(userData.tasks["task1"])return;
-var btn=document.getElementById("task1Btn");
-if(joinStep===0){
-if(tg)tg.openTelegramLink(p+"t"+".me/TurboFoxEarn");
-joinStep=1;btn.innerText="Check";
-return;
-}
-if(userId==="guest_user"){alert("Please open the game inside Telegram!");return;}
-btn.innerText="Checking...";btn.disabled=true;
-fetch(p+"api.telegram"+".org/bot"+BOT_TOKEN+"/getChatMember?chat_id="+CHANNEL_ID+"&user_id="+userId)
-.then(function(r){return r.json();})
-.then(function(data){
-if(data.ok&&data.result&&["member","administrator","creator"].indexOf(data.result.status)!==-1){
-userData.tasks["task1"]=true;userData.score+=500;saveData();updateUI();
-alert("✅ Verified! +500 Coins added!");
-}else{
-btn.innerText="Check";btn.disabled=false;joinStep=0;
-alert("❌ You haven't joined @TurboFoxEarn yet! Please join first and try again.");
-}
-}).catch(function(){btn.innerText="Check";btn.disabled=false;alert("Network error, please try again.");});
-}
-function loadUserData(){
-fetch(DB_URL+"/users/"+userId+".json").then(function(r){return r.json();}).then(function(d){
-if(d){
-userData.score=d.score||0;userData.tfox=d.tfox||0;userData.refCount=d.refCount||0;
-userData.referredBy=d.referredBy||"";userData.tasks=d.tasks||{};
-}else{
-if(startParam&&startParam!==userId){userData.referredBy=startParam;rewardReferrer(startParam);}
-saveData();
-}
-updateUI();
-}).catch(function(){updateUI();});
-}function rewardReferrer(refId){
-fetch(DB_URL+"/users/"+refId+".json").then(function(r){return r.json();}).then(function(d){
-if(d)fetch(DB_URL+"/users/"+refId+".json",{method:"PATCH",body:JSON.stringify({score:(d.score||0)+1000,refCount:(d.refCount||0)+1})});
-});}function saveData(){
-clearTimeout(saveTimer);
-saveTimer=setTimeout(function(){fetch(DB_URL+"/users/"+userId+".json",{method:"PUT",body:JSON.stringify(userData)});},600);
-}function doTask(id,reward,ch){
-if(userData.tasks[id])return;
-if(ch&&tg)tg.openTelegramLink(p+"t"+".me/"+ch);
-userData.tasks[id]=true;userData.score+=reward;saveData();updateUI();alert("Task Completed! +"+reward+" Coins!");
-}function copyRefLink(){
-var link=p+"t"+".me/TurboFoxTap_bot/earn?startapp="+userId;
-if(navigator.clipboard)navigator.clipboard.writeText(link);
-alert("Invite Link Copied!\n"+link);
-}function convertCoins(){
-if(userData.score<100){alert("Minimum 100 Coins required!");return;}
-var earned=Math.floor(userData.score/100);userData.score%=100;userData.tfox+=earned;
-saveData();updateUI();alert("You received "+earned+" TFOX!");
-}function withdrawTokens(){
-if(!tonConnectUI||!tonConnectUI.connected){alert("Connect TON Wallet first!");return;}
-if(userData.tfox<10){alert("Minimum 10 TFOX required for Airdrop eligibility!");return;}
-fetch(DB_URL+"/airdrop_wallets/"+userId+".json",{method:"PUT",body:JSON.stringify({userId:userId,name:firstName,tfox:userData.tfox,refCount:userData.refCount,wallet:tonConnectUI.account.address,time:new Date().toLocaleString()})});
-alert("🎉 Airdrop Wallet Registered!\n\nYour "+userData.tfox+" TFOX is locked for the upcoming Airdrop distribution. Keep tapping & inviting friends to increase your allocation!");
-}{
-}function switchTab(id,btn){
-document.querySelectorAll(".tab-content").forEach(function(e){e.classList.remove("active");});
-document.querySelectorAll(".nav-btn").forEach(function(e){e.classList.remove("active");});
-document.getElementById(id).classList.add("active");btn.classList.add("active");
-if(id==="topTab")loadLeaderboard();
-}function loadLeaderboard(){
-var list=document.getElementById("leaderboardList");
-list.innerHTML="<p style='font-size:12px;color:#ccc'>Loading...</p>";
-fetch(DB_URL+"/users.json").then(function(r){return r.json();}).then(function(d){
-if(!d){list.innerHTML="<p style='font-size:12px'>No players yet!</p>";return;}
-var arr=[];
-for(var k in d){if(d[k]&&d[k].name)arr.push({name:d[k].name,refs:d[k].refCount||0});}
-arr.sort(function(a,b){return b.refs-a.refs;});
-var top10=arr.slice(0,10),html="";
-top10.forEach(function(u,i){
-var medal=i===0?"🥇":(i===1?"🥈":(i===2?"🥉":"#"+(i+1)));
-html+="<div class='lb-item'><span><b>"+medal+"</b> "+u.name+"</span><span style='color:#00e676;font-weight:bold'>"+u.refs+" Refs</span></div>";
-});
-list.innerHTML=html||"<p style='font-size:12px'>No data</p>";
-}).catch(function(){list.innerHTML="<p style='font-size:12px;color:#ff5252'>Failed to load</p>";});
-}function updateUI(){
-document.getElementById("score").innerText=userData.score;
-document.getElementById("tfoxBalance").innerText=userData.tfox;
-document.getElementById("refCount").innerText=userData.refCount||0;
-document.getElementById("energy").innerText=energy;
-document.getElementById("energyFill").style.width=(energy/maxEnergy*100)+"%";
-if(userData.tasks["task1"]){var b1=document.getElementById("task1Btn");b1.innerText="Done";b1.disabled=true;}
-if(userData.tasks["task2"]){var b2=document.getElementById("task2Btn");b2.innerText="Done";b2.disabled=true;}
-if(userData.tasks["secret_"+DAILY_CODE]){var sb=document.getElementById("secretBtn");sb.innerText="Done";sb.disabled=true;}
-}setInterval(function(){
-if(energy<maxEnergy){energy+=1;document.getElementById("energy").innerText=energy;document.getElementById("energyFill").style.width=(energy/maxEnergy*100)+"%";}
-},1500);
-</script>
+
+<script src="app.js"></script>
 </body>
 </html>
