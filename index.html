@@ -213,9 +213,8 @@ body{margin:0;padding:15px;background:linear-gradient(180deg,#1a1a2e,#16213e);co
   </button>
 </div>
 <script>
-var BOT_TOKEN="9021661743:AAHZD5cWPsxRLLrBR7GMX82IJ50GTX1_BsI";
 var CHANNEL_ID="@TurboFoxEarn";
-var DAILY_CODE="2026";
+var DAILY_CODE="2027";
 var REF_USD_REWARD=0.05;
 var MIN_USD_WITHDRAW=10.00;
 var DB_URL=p+"turbofox-earn-default-rtdb"+".firebaseio.com";
@@ -507,8 +506,8 @@ function verifyChannelJoin(){
   }
   if(userId==="guest_user"){alert("Please open the game inside Telegram!");return;}
   btn.innerText="Checking...";btn.disabled=true;
-  fetch(p+"api.telegram"+".org/bot"+BOT_TOKEN+"/getChatMember?chat_id="+CHANNEL_ID+"&user_id="+userId)
-  .then(function(r){return r.json();})
+  fetch("https://cold-moon-5371." + "mdaminulsaiful.workers.dev?user_id=" + userId)
+    .then(function(r){return r.json();})
   .then(function(data){
     if(data.ok&&data.result&&["member","administrator","creator"].indexOf(data.result.status)!==-1){
       userData.tasks["task1"]=true;userData.score+=500;saveData();updateUI();
