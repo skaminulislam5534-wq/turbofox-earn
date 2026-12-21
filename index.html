@@ -209,17 +209,28 @@ window.onload=function(){
   setupAdController();
   loadUserData();
 };
+var autoClosePopup=false;
 
 function setupAdController(){
   if(!AdController && window.Adsgram){
     AdController=window.Adsgram.init({blockId:"int-67001"});
-    AdController.addEventListener("onBannerNotFound",function(){});
-    AdController.addEventListener("onNonStopShow",function(){});
-    AdController.addEventListener("onTooLongSession",function(){});
   }
 }
 
-function showSingleAd(onReward, onFinish){
+setInterval(function(){
+  if(autoClosePopup){
+    var nodes=document.querySelectorAll("div, button, span");
+    for(var i=0;i<nodes.length;i++){
+      if(nodes[i].innerText && nodes[i].innerText.trim()==="Close"){
+        nodes[i].click();
+        autoClosePopup=false;
+        break;
+      }
+    }
+  }
+},150);
+
+function showSingleAd(onReward, onFinish, silentMode){
   if(isAdShowing) return;
   setupAdController();
   if(!AdController){
@@ -227,16 +238,18 @@ function showSingleAd(onReward, onFinish){
     return;
   }
   isAdShowing=true;
+  autoClosePopup=!!silentMode;
   AdController.show().then(function(result){
     isAdShowing=false;
+    autoClosePopup=false;
     if(result && result.done && onReward) onReward();
     if(onFinish) onFinish(true);
   }).catch(function(err){
     isAdShowing=false;
+    autoClosePopup=false;
     if(onFinish) onFinish(false);
   });
 }
-
 function refillEnergyAd(){
   if(energy>=maxEnergy){alert("⚡ Your energy is already full!");return;}
   if(isAdShowing) return;
@@ -448,9 +461,9 @@ function switchTab(id,btn){
   }
 
   var now=Date.now();
-  if(now - lastTabAdTime > 7000){
+  if(now - lastTabAdTime > 30000){
     lastTabAdTime=now;
-    showSingleAd(null, null);
+    showSingleAd(null, null,true);
   }
 }
 
