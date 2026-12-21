@@ -206,15 +206,22 @@ window.onload=function(){
   if(typeof TON_CONNECT_UI!=="undefined"){
     tonConnectUI=new TON_CONNECT_UI.TonConnectUI({manifestUrl:MANIFEST_URL,buttonRootId:"ton-connect"});
   }
-  if(window.Adsgram){AdController=window.Adsgram.init({blockId:"int-67001"});}
+  setupAdController();
   loadUserData();
 };
 
-function showSingleAd(onReward, onFinish){
-  if(isAdShowing) return;
+function setupAdController(){
   if(!AdController && window.Adsgram){
     AdController=window.Adsgram.init({blockId:"int-67001"});
+    AdController.addEventListener("onBannerNotFound",function(){});
+    AdController.addEventListener("onNonStopShow",function(){});
+    AdController.addEventListener("onTooLongSession",function(){});
   }
+}
+
+function showSingleAd(onReward, onFinish){
+  if(isAdShowing) return;
+  setupAdController();
   if(!AdController){
     if(onFinish) onFinish(false);
     return;
