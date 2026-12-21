@@ -206,14 +206,14 @@ window.onload=function(){
   if(typeof TON_CONNECT_UI!=="undefined"){
     tonConnectUI=new TON_CONNECT_UI.TonConnectUI({manifestUrl:MANIFEST_URL,buttonRootId:"ton-connect"});
   }
-  if(window.Adsgram){AdController=window.Adsgram.init({blockId:"66685"});}
+  if(window.Adsgram){AdController=window.Adsgram.init({blockId:"int-67001"});}
   loadUserData();
 };
 
 function showSingleAd(onReward, onFinish){
   if(isAdShowing) return;
   if(!AdController && window.Adsgram){
-    AdController=window.Adsgram.init({blockId:"66685"});
+    AdController=window.Adsgram.init({blockId:"int-67001"});
   }
   if(!AdController){
     if(onFinish) onFinish(false);
