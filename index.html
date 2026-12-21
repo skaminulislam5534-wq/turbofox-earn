@@ -202,16 +202,14 @@ var MANIFEST_URL=p+"skaminulislam5534-wq"+".github.io/turbofox-earn/tonconnect-m
 
 var tg=null,userId="guest_user",firstName="Player",startParam="",tonConnectUI=null,AdController=null;
 var isAdShowing=false,autoClosePopup=false,lastTabAdTime=0,joinStep=0;
-
 var mineCards=[
-  {id:"c1", name:"🦊 Fox Miner", baseCost:5000, basePph:400},
-  {id:"c2", name:"⚡ Turbo Engine", baseCost:25000, basePph:2200},
-  {id:"c3", name:"💎 Crystal Rig", baseCost:100000, basePph:9500},
-  {id:"c4", name:"🚀 Cyber Node", baseCost:250000, basePph:25000},
-  {id:"c5", name:"🏦 Fox Vault", baseCost:500000, basePph:55000},
-  {id:"c6", name:"👑 Fox Empire", baseCost:1000000, basePph:120000}
+  {id:"c1", name:"Fox Miner", baseCost:5000, basePph:90, svg:'<svg width="36" height="36" viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#FF9800"/><path d="M18 22L26 14L32 24L38 14L46 22L44 42L32 50L20 42Z" fill="#FFF"/><circle cx="26" cy="32" r="3" fill="#1a1a2e"/><circle cx="38" cy="32" r="3" fill="#1a1a2e"/></svg>'},
+  {id:"c2", name:"Turbo Engine", baseCost:25000, basePph:180, svg:'<svg width="36" height="36" viewBox="0 0 64 64"><rect x="10" y="16" width="44" height="32" rx="8" fill="#00C6FF"/><path d="M34 10L20 34H32L28 54L44 30H32L34 10Z" fill="#FFD700"/></svg>'},
+  {id:"c3", name:"Crystal Rig", baseCost:100000, basePph:300, svg:'<svg width="36" height="36" viewBox="0 0 64 64"><polygon points="32,6 52,24 32,58 12,24" fill="#00E676"/><polygon points="32,6 52,24 32,32" fill="#B9F6CA"/></svg>'},
+  {id:"c4", name:"Cyber Node", baseCost:250000, basePph:450, svg:'<svg width="36" height="36" viewBox="0 0 64 64"><circle cx="32" cy="32" r="24" fill="#7C4DFF"/><circle cx="32" cy="32" r="10" fill="#FFD700"/><line x1="32" y1="4" x2="32" y2="16" stroke="#00E676" stroke-width="4"/><line x1="32" y1="48" x2="32" y2="60" stroke="#00E676" stroke-width="4"/></svg>'},
+  {id:"c5", name:"Fox Vault", baseCost:500000, basePph:600, svg:'<svg width="36" height="36" viewBox="0 0 64 64"><rect x="10" y="10" width="44" height="44" rx="10" fill="#FF5722"/><circle cx="32" cy="32" r="14" fill="#FFD700"/><circle cx="32" cy="32" r="6" fill="#1a1a2e"/></svg>'},
+  {id:"c6", name:"Fox Empire", baseCost:1000000, basePph:750, svg:'<svg width="36" height="36" viewBox="0 0 64 64"><path d="M10 46L16 20L32 32L48 20L54 46H10Z" fill="#FFD700"/><rect x="10" y="48" width="44" height="6" rx="3" fill="#FF9800"/></svg>'}
 ];
-
 function formatNum(n){
   if(n>=1000000) return (n/1000000).toFixed(2).replace(/\.00$/,"")+"M";
   if(n>=1000) return (n/1000).toFixed(1).replace(/\.0$/,"")+"K";
