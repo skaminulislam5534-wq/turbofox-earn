@@ -46,6 +46,16 @@ body{margin:0;padding:15px;background:linear-gradient(180deg,#1a1a2e,#16213e);co
 .nav-bar{display:flex;width:100%;max-width:370px;background:rgba(0,0,0,.45);border-radius:15px;padding:4px;gap:2px}
 .nav-btn{flex:1;padding:8px 1px;border:none;border-radius:10px;background:transparent;color:#fff;font-weight:bold;font-size:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:2px}
 .nav-btn.active{background:#ff9800;color:#000}
+  .cards-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-height:265px;overflow-y:auto;padding:2px}
+.mine-card{background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:8px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.mine-img{width:54px;height:54px;border-radius:12px;background:rgba(255,152,0,.12);display:flex;align-items:center;justify-content:center;margin-bottom:5px}
+.mine-title{font-size:12px;font-weight:bold;color:#fff;margin-bottom:2px}
+.mine-meta{font-size:10px;color:#00e676;font-weight:bold;margin-bottom:6px}
+.mine-btn{background:#ff9800;color:#000;border:none;padding:6px 10px;border-radius:8px;font-weight:bold;font-size:11px;width:100%;cursor:pointer}
+.mine-btn:disabled{background:#4caf50;color:#fff}
+.modal-bg{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.78);z-index:1000;align-items:center;justify-content:center}
+.modal-bg.open{display:flex}
+.modal-box{background:#1e2746;border:1px solid #ff9800;border-radius:20px;padding:18px;width:85%;max-width:300px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.8)}
 </style>
 </head>
 <body>
@@ -64,16 +74,29 @@ body{margin:0;padding:15px;background:linear-gradient(180deg,#1a1a2e,#16213e);co
     <button class="btn-refill" id="refillBtn" onclick="refillEnergyAd()">⚡ Full Energy (Watch Ad)</button>
   </div>
 </div>
-
-<!-- MINE / CARDS TAB (MAX LV 25) -->
+<!-- MINE / CARDS TAB (GRID WITH IMAGES) -->
 <div id="mineTab" class="tab-content">
   <div class="card">
     <h3 style="margin:0 0 4px 0;color:#ff9800">⛏️ Profit Cards (Max Lv 25)</h3>
-    <p style="font-size:11px;color:#ccc;margin:0 0 6px 0">Upgrade cards to earn coins automatically every hour!</p>
-    <div id="cardsList" style="max-height:245px;overflow-y:auto;padding-right:2px"></div>
+    <p style="font-size:11px;color:#ccc;margin:0 0 8px 0">Tap a card to view hourly profit & upgrade!</p>
+    <div id="cardsList" class="cards-grid"></div>
   </div>
 </div>
 
+<!-- CARD PURCHASE PREVIEW POPUP -->
+<div id="cardModal" class="modal-bg" onclick="if(event.target===this)closeCardModal()">
+  <div class="modal-box">
+    <div id="modalImg" class="mine-img" style="width:74px;height:74px;margin:0 auto 8px auto"></div>
+    <h3 id="modalTitle" style="margin:0 0 4px 0;color:#fff">Card Name</h3>
+    <div id="modalLevel" style="font-size:12px;color:#ffd700;font-weight:bold;margin-bottom:10px">Level 1</div>
+    <div style="background:rgba(0,0,0,.35);padding:10px;border-radius:12px;margin-bottom:12px">
+      <div style="font-size:11px;color:#ccc">Profit per hour</div>
+      <div id="modalProfit" style="font-size:16px;font-weight:bold;color:#00e676;margin-top:2px">🪙 +90 / hr</div>
+    </div>
+    <button id="modalBuyBtn" class="btn" style="margin-top:0">Buy for 🪙 5,000</button>
+    <button onclick="closeCardModal()" style="background:transparent;border:none;color:#aaa;font-size:12px;margin-top:8px;cursor:pointer">Cancel</button>
+  </div>
+</div>
 <!-- TASKS TAB -->
 <div id="tasksTab" class="tab-content">
   <div class="card">
@@ -299,71 +322,93 @@ function showSingleAd(onReward, onFinish, silentMode){
     if(onFinish) onFinish(false);
   });
 }
-
 function renderCards(){
   var box=document.getElementById("cardsList");
   if(!box) return;
   box.innerHTML="";
   if(!userData.cards) userData.cards={};
   mineCards.forEach(function(c){
-    var lvl=userData.cards[c.id]||0;
-    var isMax=lvl>=25;
-    var cost=Math.round(c.baseCost * Math.pow(1.25, lvl));
-    var row=document.createElement("div");
-    row.className="task-item";
-    
-    var left=document.createElement("div");
-    var title=document.createElement("b");
-    title.innerText=c.name+" ";
-    var badge=document.createElement("span");
-    badge.style.color="#ffd700";
-    badge.style.fontSize="11px";
-    badge.innerText="(Lv "+lvl+"/25)";
-    left.appendChild(title);
-    left.appendChild(badge);
-    left.appendChild(document.createElement("br"));
-    var sub=document.createElement("small");
-    sub.style.color="#00e676";
-    sub.innerText="+"+formatNum(c.basePph)+"/hr";
-    left.appendChild(sub);
+    var ownedLvl=userData.cards[c.id]||0;
+    var isMax=ownedLvl>=25;
+    var displayLvl=isMax?25:(ownedLvl+1);
+    var cost=Math.round(c.baseCost * Math.pow(1.25, ownedLvl));
+    var lvlProfit=Math.round(c.basePph * displayLvl);
+
+    var cardDiv=document.createElement("div");
+    cardDiv.className="mine-card";
+    cardDiv.innerHTML="<div class='mine-img'>"+c.svg+"</div>"
+                     +"<div class='mine-title'>"+c.name+"</div>"
+                     +"<div class='mine-meta'>Level "+displayLvl+" • +"+formatNum(lvlProfit)+"/hr</div>";
 
     var btn=document.createElement("button");
-    btn.className="btn-small";
+    btn.className="mine-btn";
     if(isMax){
-      btn.innerText="MAX";
+      btn.innerText="MAX (Lv 25)";
       btn.disabled=true;
     }else{
       btn.innerText="🪙 "+formatNum(cost);
-      btn.onclick=function(){buyCard(c.id);};
+      btn.onclick=function(){openCardModal(c.id);};
     }
 
-    row.appendChild(left);
-    row.appendChild(btn);
-    box.appendChild(row);
+    cardDiv.appendChild(btn);
+    box.appendChild(cardDiv);
   });
 }
 
-function buyCard(cardId){
+function openCardModal(cardId){
   var card=mineCards.find(function(x){return x.id===cardId;});
   if(!card) return;
   if(!userData.cards) userData.cards={};
-  var lvl=userData.cards[cardId]||0;
-  if(lvl>=25){alert("This card is already at Max Level 25!");return;}
-  var cost=Math.round(card.baseCost * Math.pow(1.25, lvl));
+  var ownedLvl=userData.cards[cardId]||0;
+  if(ownedLvl>=25) return;
+
+  var targetLvl=ownedLvl+1;
+  var cost=Math.round(card.baseCost * Math.pow(1.25, ownedLvl));
+  var gainPph=Math.round(card.basePph * targetLvl);
+
+  document.getElementById("modalImg").innerHTML=card.svg;
+  document.getElementById("modalTitle").innerText=card.name;
+  document.getElementById("modalLevel").innerText="Level "+targetLvl+" / 25";
+  document.getElementById("modalProfit").innerText="🪙 +"+gainPph.toLocaleString()+" / hr";
+  
+  var buyBtn=document.getElementById("modalBuyBtn");
+  buyBtn.innerText="Buy for 🪙 "+cost.toLocaleString();
+  buyBtn.onclick=function(){confirmBuyCard(cardId);};
+
+  document.getElementById("cardModal").classList.add("open");
+}
+
+function closeCardModal(){
+  document.getElementById("cardModal").classList.remove("open");
+}
+
+function confirmBuyCard(cardId){
+  var card=mineCards.find(function(x){return x.id===cardId;});
+  if(!card) return;
+  if(!userData.cards) userData.cards={};
+  var ownedLvl=userData.cards[cardId]||0;
+  if(ownedLvl>=25) return;
+
+  var targetLvl=ownedLvl+1;
+  var cost=Math.round(card.baseCost * Math.pow(1.25, ownedLvl));
+  var gainPph=Math.round(card.basePph * targetLvl);
+
   if(Math.floor(userData.score) < cost){
     alert("❌ Not enough coins! Need "+cost.toLocaleString()+" coins.");
     return;
   }
+
   userData.score -= cost;
-  userData.cards[cardId] = lvl + 1;
-  userData.pph = (userData.pph||0) + card.basePph;
+  userData.cards[cardId] = targetLvl;
+  userData.pph = (userData.pph||0) + gainPph;
   userData.lastActive = Date.now();
+  
+  closeCardModal();
   saveData();
   updateUI();
   renderCards();
-  alert("🎉 "+card.name+" upgraded to Level "+(lvl+1)+"!\nProfit/Hour increased by +"+card.basePph.toLocaleString());
+  alert("🎉 "+card.name+" Level "+targetLvl+" Purchased!\n+"+gainPph.toLocaleString()+" Profit/Hour added!");
 }
-
 function refillEnergyAd(){
   if(energy>=maxEnergy){alert("⚡ Your energy is already full!");return;}
   if(isAdShowing) return;
